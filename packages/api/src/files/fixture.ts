@@ -62,8 +62,8 @@ export const computeFileSha256 = async (filePath: string): Promise<string> => {
 
 /**
  * Resolve the fixture file location: `LIBRECHAT_RAG_FIXTURE_FILE` when set,
- * otherwise `<repo>/demo/assets/fixture.json` (repo root is three levels up
- * from this module's src/files directory, and four from dist).
+ * otherwise `<repo>/demo/assets/fixture.json` (repo root is four levels up
+ * from this module's src/files directory, and three from dist).
  */
 const resolveFixturePaths = (): string[] => {
   const fromEnv = process.env.LIBRECHAT_RAG_FIXTURE_FILE;
@@ -72,7 +72,7 @@ const resolveFixturePaths = (): string[] => {
   }
   return [
     path.resolve(__dirname, '../../../../demo/assets/fixture.json'),
-    path.resolve(__dirname, '../../../../../demo/assets/fixture.json'),
+    path.resolve(__dirname, '../../../demo/assets/fixture.json'),
   ];
 };
 

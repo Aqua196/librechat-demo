@@ -5,7 +5,7 @@ import { logger } from '@librechat/data-schemas';
 import { FileSources } from 'librechat-data-provider';
 import { logAxiosError } from '~/utils/axios';
 import { generateShortLivedToken } from '~/crypto/jwt';
-import { prepareOcrChunks, buildEmbedText, alignTextToPageIndices } from './chunks';
+import { prepareOcrChunks } from './chunks';
 import { fixtureOcrSource, computeFileSha256 } from './fixture';
 import type { NormalizedOcrDocument } from './fixture';
 import type { ServerRequest } from '~/types/http';
@@ -218,20 +218,27 @@ const embedFixtureDocument = async ({
   entityId?: string;
 }): Promise<RagFileMetadata> => {
   const chunks = prepareOcrChunks(doc);
-  const { text, spans } = buildEmbedText(chunks);
 
-  const data = await embedMultipart({
-    jwtToken,
-    fileId,
-    entityId,
-    payload: {
-      kind: 'buffer',
-      buffer: Buffer.from(text, 'utf8'),
-      filename: `${fileId}.txt`,
-      contentType: 'text/plain; charset=utf-8',
-    },
-  });
-  assertEmbedded(data);
+  /**
+   * One `/embed` call per prepared chunk: rag_api re-chunks by size, and a
+   * combined multi-page text would merge pages into shared chunks. Separate
+   * uploads under the same `file_id` append, so each stored chunk stays
+   * within a single page.
+   */
+  for (const [index, chunk] of chunks.entries()) {
+    const data = await embedMultipart({
+      jwtToken,
+      fileId,
+      entityId,
+      payload: {
+        kind: 'buffer',
+        buffer: Buffer.from(chunk.text, 'utf8'),
+        filename: `${fileId}-${index}.txt`,
+        contentType: 'text/plain; charset=utf-8',
+      },
+    });
+    assertEmbedded(data);
+  }
 
   const records = await readbackDocuments({ jwtToken, fileId });
   const chunkRefs: RagChunkRef[] = [];
@@ -241,7 +248,8 @@ const embedFixtureDocument = async ({
     if (typeof digest !== 'string' || digest.length === 0) {
       continue;
     }
-    const pageIndices = alignTextToPageIndices(record.page_content, text, spans);
+    const owner = chunks.find((chunk) => chunk.text.includes(record.page_content));
+    const pageIndices = owner != null ? [owner.pageIndex] : [];
     if (pageIndices.length === 0) {
       unaligned++;
     }

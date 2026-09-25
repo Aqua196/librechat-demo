@@ -104,7 +104,7 @@ describe('embedFileForRag', () => {
     writeFixtureFor(dir, sha256);
     process.env.LIBRECHAT_RAG_FIXTURE_FILE = path.join(dir, 'fixture.json');
 
-    // The embed text that will be POSTed is the joined per-page markdown.
+    // Each page's markdown is POSTed as its own /embed payload.
     const pageTexts = FIXTURE_PAGES.map((page) => page.markdown);
     const embedText = pageTexts.join('\n\n');
     const digestOf = (text: string) => createHash('md5').update(text, 'utf8').digest('hex');
@@ -113,7 +113,8 @@ describe('embedFileForRag', () => {
       metadata: { digest: digestOf(text), file_id: 'file-1', user_id: 'user-1' },
     }));
 
-    mockedAxios.post.mockResolvedValueOnce({ data: { status: true, known_type: true } });
+    // One /embed call per prepared (page-bounded) chunk.
+    mockedAxios.post.mockResolvedValue({ data: { status: true, known_type: true } });
     mockedAxios.get.mockResolvedValueOnce({ data: records });
 
     const result = await embedFileForRag({
@@ -136,7 +137,8 @@ describe('embedFileForRag', () => {
     expect(refs.map((r) => r.pageIndices)).toEqual([[0], [1], [2]]);
     expect(refs.every((r) => typeof r.digest === 'string' && r.digest.length === 32)).toBe(true);
 
-    // The upload carried the fixture markdown as a text payload, not the PDF.
+    // The uploads carried the fixture markdown as text payloads, one per page.
+    expect(mockedAxios.post).toHaveBeenCalledTimes(FIXTURE_PAGES.length);
     const [, , config] = mockedAxios.post.mock.calls[0];
     expect(String(config?.headers?.Authorization)).toContain('Bearer ');
     expect(mockedAxios.get).toHaveBeenCalledWith(
