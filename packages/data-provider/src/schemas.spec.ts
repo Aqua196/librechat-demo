@@ -1,8 +1,13 @@
 import {
+  openAISchema,
   AnthropicEffort,
   googleSettings,
   anthropicSettings,
+  tQueryParamsSchema,
+  compactAgentsSchema,
+  tConvoUpdateSchema,
   compactGoogleSchema,
+  tConversationSchema,
   eAnthropicEffortSchema,
 } from './schemas';
 
@@ -493,5 +498,80 @@ describe('AnthropicEffort', () => {
 
   it('rejects unknown effort values', () => {
     expect(() => eAnthropicEffortSchema.parse('ultra')).toThrow();
+  });
+});
+
+describe('autonomyLevel', () => {
+  const baseConvo = {
+    conversationId: 'conv-1',
+    endpoint: 'openAI',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  };
+
+  describe('tConversationSchema', () => {
+    it.each([1, 2, 3, 4, 5])('accepts integer level %i', (level) => {
+      const result = tConversationSchema.safeParse({
+        ...baseConvo,
+        autonomyLevel: level,
+      });
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.autonomyLevel).toBe(level);
+      }
+    });
+
+    it.each([[0], [6], [-1], [2.5], ['4'], [true], [{}], [[4]]])(
+      'rejects invalid value %p',
+      (autonomyLevel) => {
+        const result = tConversationSchema.safeParse({ ...baseConvo, autonomyLevel });
+        expect(result.success).toBe(false);
+      },
+    );
+
+    it('leaves autonomyLevel undefined for legacy conversations missing the field', () => {
+      const result = tConversationSchema.parse({ ...baseConvo });
+      expect(result.autonomyLevel).toBeUndefined();
+    });
+  });
+
+  describe('tConvoUpdateSchema', () => {
+    it('accepts autonomyLevel on update payloads', () => {
+      const result = tConvoUpdateSchema.safeParse({
+        ...baseConvo,
+        model: 'gpt-4o',
+        autonomyLevel: 4,
+      });
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe('tQueryParamsSchema', () => {
+    it('carries autonomyLevel through conversation queries', () => {
+      const result = tQueryParamsSchema.parse({ endpoint: 'openAI', autonomyLevel: 2 });
+      expect(result.autonomyLevel).toBe(2);
+    });
+  });
+
+  describe('compact conversation schemas (request serialization)', () => {
+    it('retains a valid autonomyLevel', () => {
+      expect(openAISchema.parse({ model: 'gpt-4o', autonomyLevel: 4 })).toEqual({
+        model: 'gpt-4o',
+        autonomyLevel: 4,
+      });
+      expect(compactAgentsSchema.parse({ agent_id: 'agent-1', autonomyLevel: 5 })).toEqual({
+        agent_id: 'agent-1',
+        autonomyLevel: 5,
+      });
+    });
+
+    it('does not pass invalid autonomyLevel through to endpoint options', () => {
+      expect(openAISchema.parse({ model: 'gpt-4o', autonomyLevel: 0 })).toEqual({});
+      expect(openAISchema.parse({ model: 'gpt-4o', autonomyLevel: 'x' })).toEqual({});
+      expect(compactAgentsSchema.parse({ agent_id: 'agent-1', autonomyLevel: 7 })).toEqual({});
+      expect(compactAgentsSchema.parse({ agent_id: 'agent-1', autonomyLevel: true })).toEqual(
+        {},
+      );
+    });
   });
 });

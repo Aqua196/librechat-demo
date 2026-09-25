@@ -2223,3 +2223,90 @@ describe('initializeAgent — run-scoped MCP tool definitions', () => {
     expect(result.mcpAvailableTools).toEqual(mcpAvailableTools);
   });
 });
+
+describe('initializeAgent — autonomyLevel instructions', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('appends the resolved autonomy instruction to additional_instructions once', async () => {
+    const { agent, req, res, loadTools, db } = createMocks();
+    mockExtractLibreChatParams.mockReturnValue({
+      resendFiles: false,
+      modelOptions: { model: 'test-model' },
+      autonomyLevel: 4,
+    });
+
+    const result = await initializeAgent(
+      {
+        req,
+        res,
+        agent,
+        loadTools,
+        endpointOption: { endpoint: EModelEndpoint.agents },
+        allowedProviders: new Set([Providers.OPENAI]),
+        isInitialAgent: true,
+      },
+      db,
+    );
+
+    expect(result.additional_instructions).toContain('自主发挥偏好：主动');
+    expect(result.additional_instructions).toContain('不覆盖用户明确的输出约束');
+    expect(
+      (result.additional_instructions ?? '').split('自主发挥偏好').length - 1,
+    ).toBe(1);
+  });
+
+  it('preserves existing additional_instructions when appending autonomy', async () => {
+    const { agent, req, res, loadTools, db } = createMocks();
+    agent.additional_instructions = 'pre-existing instruction';
+    mockExtractLibreChatParams.mockReturnValue({
+      resendFiles: false,
+      modelOptions: { model: 'test-model' },
+      autonomyLevel: 5,
+    });
+
+    const result = await initializeAgent(
+      {
+        req,
+        res,
+        agent,
+        loadTools,
+        endpointOption: { endpoint: EModelEndpoint.agents },
+        allowedProviders: new Set([Providers.OPENAI]),
+        isInitialAgent: true,
+      },
+      db,
+    );
+
+    expect(result.additional_instructions).toContain('pre-existing instruction');
+    expect(result.additional_instructions).toContain('自主发挥偏好：充分探索');
+  });
+
+  it('leaves additional_instructions untouched for the default level and invalid values', async () => {
+    for (const autonomyLevel of [3, undefined, 0, 6, 'x']) {
+      jest.clearAllMocks();
+      const { agent, req, res, loadTools, db } = createMocks();
+      mockExtractLibreChatParams.mockReturnValue({
+        resendFiles: false,
+        modelOptions: { model: 'test-model' },
+        autonomyLevel,
+      });
+
+      const result = await initializeAgent(
+        {
+          req,
+          res,
+          agent,
+          loadTools,
+          endpointOption: { endpoint: EModelEndpoint.agents },
+          allowedProviders: new Set([Providers.OPENAI]),
+          isInitialAgent: true,
+        },
+        db,
+      );
+
+      expect(result.additional_instructions ?? '').not.toContain('自主发挥偏好');
+    }
+  });
+});

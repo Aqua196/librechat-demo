@@ -196,4 +196,28 @@ describe('extractLibreChatParams', () => {
       stop: ['\\n', '\\n\\n'],
     });
   });
+
+  it('should extract autonomyLevel and strip it from model options', () => {
+    const options = {
+      autonomyLevel: 4,
+      model: 'gpt-4',
+      temperature: 0.7,
+    };
+
+    const result = extractLibreChatParams(options);
+
+    expect(result.autonomyLevel).toBe(4);
+    expect(result.modelOptions).toEqual({
+      model: 'gpt-4',
+      temperature: 0.7,
+    });
+    expect(result.modelOptions).not.toHaveProperty('autonomyLevel');
+  });
+
+  it('should leave autonomyLevel undefined when not provided', () => {
+    const result = extractLibreChatParams({ model: 'gpt-4' });
+
+    expect(result.autonomyLevel).toBeUndefined();
+    expect(result.modelOptions).toEqual({ model: 'gpt-4' });
+  });
 });
