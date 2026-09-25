@@ -1,0 +1,421 @@
+{
+  "started": "2026-09-25T18:55:32.504Z",
+  "files": {
+    "doc_f_scanned_contract.pdf": [
+      {
+        "file_id": "1f639fc8-bc54-4a63-b6ac-149e8491beb1",
+        "embedded": true,
+        "bytes": 541163,
+        "rag": {
+          "mode": "ocr",
+          "label": "配对 OCR 导入",
+          "documentId": "doc_f_scanned_contract",
+          "title": "会议室租赁协议（扫描件 OCR 结果）",
+          "sourceSha256": "5ac91bfda006861fe311cd2f1967b02d604a0c0bc49b66975ecb0e42a893244b",
+          "pageCount": 1,
+          "parser": "ocr-pair",
+          "embeddingModel": "bge-m3",
+          "indexVersion": "bge-m3@1500/190",
+          "rawMarkdown": "# 会议室租赁协议\n\n协议编号：HT-2024-099\n出租方：蔚蓝科技有限公司（甲方）\n承租方：恒宇咨询公司（乙方）\n\n第一条　甲方将位于创业大厦3层的305会议室（面积85平方米，可容纳40人）出租给乙方使用。\n\n第二条　租赁期限：2024年9月1日至2025年8月31日。\n\n第三条　租金标准：每日人民币8O0元，按实际使用日结算；乙方应于每月最后一个工作日支付当月租金。\n\n第四条　押金：乙方于签约时支付押金人民币5,000元，协议期满无损环退还（不计利息）。\n\n第五条　会议室设备包括：投影仪一台、白板两块、视频会议终端一套。设备损坏由乙方照价赔偿。\n\n第六条　本协议一式两份，双方各执一份，自签字盖章之日起生效。\n\n甲方（盖章）：____________　　乙方（盖章）：____________\n签订日期：2024年8月20日",
+          "chunks": [
+            {
+              "digest": "e8e7ac62ad6838ecb3304d32c8531681",
+              "pageIndices": [
+                0
+              ],
+              "chunkId": "doc_f_scanned_contract:p0:c0",
+              "sectionPath": "会议室租赁协议",
+              "charCount": 370
+            }
+          ]
+        },
+        "metadataKeys": [
+          "rag"
+        ]
+      },
+      {
+        "file_id": "7dd8b3c3-5a23-4a26-be3a-ae7c805793fe",
+        "embedded": true,
+        "bytes": 541163,
+        "rag": {
+          "mode": "ocr",
+          "label": "配对 OCR 导入",
+          "documentId": "doc_f_scanned_contract",
+          "title": "会议室租赁协议（扫描件 OCR 结果）",
+          "sourceSha256": "5ac91bfda006861fe311cd2f1967b02d604a0c0bc49b66975ecb0e42a893244b",
+          "pageCount": 1,
+          "parser": "ocr-pair",
+          "embeddingModel": "bge-m3",
+          "indexVersion": "bge-m3@1500/190",
+          "rawMarkdown": "# 会议室租赁协议\n\n协议编号：HT-2024-099\n出租方：蔚蓝科技有限公司（甲方）\n承租方：恒宇咨询公司（乙方）\n\n第一条　甲方将位于创业大厦3层的305会议室（面积85平方米，可容纳40人）出租给乙方使用。\n\n第二条　租赁期限：2024年9月1日至2025年8月31日。\n\n第三条　租金标准：每日人民币8O0元，按实际使用日结算；乙方应于每月最后一个工作日支付当月租金。\n\n第四条　押金：乙方于签约时支付押金人民币5,000元，协议期满无损环退还（不计利息）。\n\n第五条　会议室设备包括：投影仪一台、白板两块、视频会议终端一套。设备损坏由乙方照价赔偿。\n\n第六条　本协议一式两份，双方各执一份，自签字盖章之日起生效。\n\n甲方（盖章）：____________　　乙方（盖章）：____________\n签订日期：2024年8月20日",
+          "chunks": [
+            {
+              "digest": "e8e7ac62ad6838ecb3304d32c8531681",
+              "pageIndices": [
+                0
+              ],
+              "chunkId": "doc_f_scanned_contract:p0:c0",
+              "sectionPath": "会议室租赁协议",
+              "charCount": 370
+            }
+          ]
+        },
+        "metadataKeys": [
+          "rag"
+        ]
+      },
+      {
+        "file_id": "ab35f0fe-e677-4075-aa3e-b6617649c215",
+        "embedded": true,
+        "bytes": 541163,
+        "rag": {
+          "mode": "ocr",
+          "label": "配对 OCR 导入",
+          "documentId": "doc_f_scanned_contract",
+          "title": "会议室租赁协议（扫描件 OCR 结果）",
+          "sourceSha256": "5ac91bfda006861fe311cd2f1967b02d604a0c0bc49b66975ecb0e42a893244b",
+          "pageCount": 1,
+          "parser": "ocr-pair",
+          "embeddingModel": "bge-m3",
+          "indexVersion": "bge-m3@1500/190",
+          "rawMarkdown": "# 会议室租赁协议\n\n协议编号：HT-2024-099\n出租方：蔚蓝科技有限公司（甲方）\n承租方：恒宇咨询公司（乙方）\n\n第一条　甲方将位于创业大厦3层的305会议室（面积85平方米，可容纳40人）出租给乙方使用。\n\n第二条　租赁期限：2024年9月1日至2025年8月31日。\n\n第三条　租金标准：每日人民币8O0元，按实际使用日结算；乙方应于每月最后一个工作日支付当月租金。\n\n第四条　押金：乙方于签约时支付押金人民币5,000元，协议期满无损环退还（不计利息）。\n\n第五条　会议室设备包括：投影仪一台、白板两块、视频会议终端一套。设备损坏由乙方照价赔偿。\n\n第六条　本协议一式两份，双方各执一份，自签字盖章之日起生效。\n\n甲方（盖章）：____________　　乙方（盖章）：____________\n签订日期：2024年8月20日",
+          "chunks": [
+            {
+              "digest": "e8e7ac62ad6838ecb3304d32c8531681",
+              "pageIndices": [
+                0
+              ],
+              "chunkId": "doc_f_scanned_contract:p0:c0",
+              "sectionPath": "会议室租赁协议",
+              "charCount": 370
+            }
+          ]
+        },
+        "metadataKeys": [
+          "rag"
+        ]
+      }
+    ],
+    "doc_b_procurement_table.pdf": [
+      {
+        "file_id": "4a633dd7-bb71-46e9-96ea-53807f7bad70",
+        "embedded": true,
+        "bytes": 4259,
+        "rag": {
+          "mode": "ocr",
+          "label": "PDF 文本提取",
+          "documentId": "pdf:367e8edc2b59f3d7",
+          "title": "doc_b_procurement_table.pdf",
+          "sourceSha256": "367e8edc2b59f3d79fbd4236d82505f8c45aa2dc0f2666a92fae57afa34b5ad6",
+          "pageCount": 1,
+          "parser": "pdfjs",
+          "embeddingModel": "bge-m3",
+          "indexVersion": "bge-m3@1500/190",
+          "rawMarkdown": "# 蔚蓝科技有限公司\n\n# 办公用品采购价格标准表\n文件编号：WL-ADM-2024-006 发布日期：2024年1月15日\n第一条 为控制行政采购成本，统一采购价格标准，制定本表。表内价格为含税最高单价，实际\n采购价不得高于表列价格。\n\n序号 物品名称 规格型号 单位\n最高单价（元\n）\n备注\n1 A4打印纸 80g 500张/包 包 23.50 常备\n2 签字笔 0.5mm 黑色 支 4.80 常备\n3 订书机 中型 24/6钉 个 32.00 按需\n4 文件柜\n四斗\n1800×850×390mm\n个 580.00 按需\n5 投影仪 1080P 4000流明 台 3,450.00 审批采购\n6 碎纸机 五级保密 20L 台 720.00 审批采购\n7 激光打印机 A4双面 黑白 台 1,280.00 审批采购\n8 白板 120×90cm 磁性 块 260.00 按需\n第二条 单笔采购金额超过5,000元的，必须进行三家以上供应商比价，并填写《比价记录表》报\n行政部备案。\n第三条 各部门应于每月15日前汇总次月采购需求，填写《办公用品申请表》报行政部统一采购\n；逾期未报的延至下月处理。\n第四条\n常备用品库存低于安全库存（A4纸50包、签字笔200支）时，行政部应在3个工作日内补货。",
+          "chunks": [
+            {
+              "digest": "9d0e28d73f53069ec3637dca311e2240",
+              "pageIndices": [
+                0
+              ],
+              "chunkId": "pdf:367e8edc2b59f3d7:p0:c0",
+              "sectionPath": "办公用品采购价格标准表",
+              "charCount": 550
+            }
+          ]
+        },
+        "metadataKeys": [
+          "rag"
+        ]
+      }
+    ],
+    "doc_c_travel_clause_span.pdf": [
+      {
+        "file_id": "fe39d9a1-0734-4c12-8727-d71b7317decb",
+        "embedded": true,
+        "bytes": 5149,
+        "rag": {
+          "mode": "ocr",
+          "label": "配对 OCR 导入",
+          "documentId": "doc_c_travel_clause_span",
+          "title": "差旅费报销实施细则（OCR 结果，两页）",
+          "sourceSha256": "004aba6b3ac4724a1933073bc82e13b657dfeb7e9d19f68ef9cd18b865baac11",
+          "pageCount": 2,
+          "parser": "ocr-pair",
+          "embeddingModel": "bge-m3",
+          "indexVersion": "bge-m3@1500/190",
+          "rawMarkdown": "# 差旅费报销实施细则\n\n文件编号：WL-FIN-2024-021　发布日期：2024年5月10日　生效日期：2024年6月1日\n\n## 第一章　总则\n第一条　为规范公司员工出差管理及差旅费报销行为，合理控制差旅成本，制定本细则。\n第二条　本细则适用于因公务离开常驻工作城市到外地出差的员工。市内交通费报销不适用本细则。\n\n## 第二章　出差审批\n第三条　员工出差前须在OA系统提交《出差申请单》，注明出差事由、目的地、预计天数及预算金额。未获批准擅自出差的，费用不予报销。\n第四条　出差申请审批权限：省内出差由部门经理批准；省外出差3天以内由部门经理批准，3天以上由分管总监批准；出境出差一律由总经理批准。\n第五条　出差借款：员工可申请出差借款，金额不超过预计差旅费总额的7O%；出差归来后须在10个工作日内结清借款，逾期从工资中扣除。\n\n## 第三章　费用标准\n第六条　交通工具标准：高铁/动车限乘二等座；飞机限乘经济舱；单程飞行时间超过8小时或夜间航班（起飞时间在22:00之后）可申请商务舱，须总监批准。软卧、一等座原则上不予报销。\n第七条　住宿费报销标准：一线城市（北京、上海、广州、深圳）总监级每晚不超过\n\n1,200元；经理级每晚不超过800元；普通员工每晚不超过500元。二线城市（成都、杭州、武汉、西安、南京等省会城市及计划单列市）各级别标准分别下浮20%；其他城市再下浮10%。住宿费须提供发票及酒店水单。\n\n第八条　出差伙食补贴按自然日计发，每人每天15O元；出差当天往返的按半天75元计发。参加由接待方安排餐饮的活动当日不享受伙食补贴。\n\n第九条　市内交通费实报实销，每日上限80元；从机场/车站往返可使用网约车，单程上限150元。\n\n## 第四章　报销程序\n第十条　报销时限：出差结束后15个工作日内提交报销单据，逾期须经分管总监书面说明理由。\n第十一条　报销单据须包括：出差申请单、交通票据原件、住宿发票及水单、其他费用发票。票据丢失的须填写《票据遗失说明》并由总监签字确认。",
+          "chunks": [
+            {
+              "digest": "159b3267094d0a7b15e370e250d23659",
+              "pageIndices": [
+                0
+              ],
+              "chunkId": "doc_c_travel_clause_span:p0:c0",
+              "sectionPath": "差旅费报销实施细则",
+              "charCount": 64
+            },
+            {
+              "digest": "82548a5f2fc0e7a06221b6699854842e",
+              "pageIndices": [
+                0
+              ],
+              "chunkId": "doc_c_travel_clause_span:p0:c1",
+              "sectionPath": "差旅费报销实施细则 > 第一章　总则",
+              "charCount": 95
+            },
+            {
+              "digest": "353c6e8707b83e9ce6f2c0b0cb062a66",
+              "pageIndices": [
+                0
+              ],
+              "chunkId": "doc_c_travel_clause_span:p0:c2",
+              "sectionPath": "差旅费报销实施细则 > 第二章　出差审批",
+              "charCount": 208
+            },
+            {
+              "digest": "eabbe64cb76177557b2223bbba2754e1",
+              "pageIndices": [
+                0
+              ],
+              "chunkId": "doc_c_travel_clause_span:p0:c3",
+              "sectionPath": "差旅费报销实施细则 > 第三章　费用标准",
+              "charCount": 138
+            },
+            {
+              "digest": "4577103731ed6eae0777b10a3f9db107",
+              "pageIndices": [
+                1
+              ],
+              "chunkId": "doc_c_travel_clause_span:p1:c0",
+              "sectionPath": "差旅费报销实施细则 > 第三章　费用标准",
+              "charCount": 218
+            },
+            {
+              "digest": "52d170ccc62fc4bbd02c2331ef686739",
+              "pageIndices": [
+                1
+              ],
+              "chunkId": "doc_c_travel_clause_span:p1:c1",
+              "sectionPath": "差旅费报销实施细则 > 第四章　报销程序",
+              "charCount": 123
+            }
+          ]
+        },
+        "metadataKeys": [
+          "rag"
+        ]
+      }
+    ],
+    "doc_a_attendance_policy.pdf": [
+      {
+        "file_id": "ce1e188a-aa10-4371-b7fc-db8fe8ab31a8",
+        "embedded": true,
+        "bytes": 3939,
+        "rag": {
+          "mode": "ocr",
+          "label": "配对 OCR 导入（文档级引用）",
+          "documentId": "doc_a_attendance_policy",
+          "title": "doc_a_attendance_policy.pdf",
+          "sourceSha256": "8952227fc1e7488193189b15e76767b201b58f3e821a9a7655ff3cf92ec38b2b",
+          "parser": "ocr-pair",
+          "embeddingModel": "bge-m3",
+          "indexVersion": "bge-m3@1500/190",
+          "rawMarkdown": "员工考勤与休假管理办法（蔚蓝科技有限公司，文件编号 WL-HR-2024-017，2024年3月1日发布，2024年4月1日生效）\n\n第一章 总则。第一条 为规范蔚蓝科技有限公司（以下简称\"公司\"）员工考勤与休假管理，保障员工合法权益，结合公司实际情况，制定本办法。第二条 本办法适用于公司全体正式员工及试用期员工。实习生考勤参照本办法执行，但不享受带薪年假。\n\n第二章 考勤管理。第三条 公司实行弹性工作制，每日核心工作时间为上午10:00至下午16:00，员工须在核心时间段在岗。标准工时为每日8小时。第四条 员工每月允许2次15分钟以内的迟到，不予扣款；自当月第3次迟到起，每次迟到扣款人民币50元，当月累计扣款上限为500元。第五条 员工旷工半日扣发当日工资的50%，旷工一日扣发当日工资的100%，连续旷工3日视为严重违纪。\n\n第三章 休假管理。第六条 带薪年假标准：累计工作满1年不满10年的员工，每年享受带薪年假5天；满10年不满20年的，每年10天；满20年及以上的，每年15天。第七条 员工请病假须提供二级以上医院证明，病假期间工资按基本工资的80%发放。全年病假累计不超过30天。第八条 请假审批权限：请假3天以内（含3天）由部门经理审批；请假3天以上须报分管总监批准；请假7天以上须报人力资源部备案。\n\n第四章 附则。第九条 本办法由人力资源部负责解释，自2024年4月1日起施行。原《考勤管理暂行规定》（WL-HR-2019-003）同时废止。",
+          "chunks": [
+            {
+              "digest": "994026777de4f15f7307f4751abf36b7",
+              "pageIndices": [],
+              "chunkId": "doc_a_attendance_policy:p0:c0",
+              "charCount": 634
+            }
+          ]
+        },
+        "metadataKeys": [
+          "rag"
+        ]
+      }
+    ],
+    "doc_e_phone_reimburse_v2.pdf": [
+      {
+        "file_id": "f7059462-5044-40ec-84ad-2c527cd6bbe7",
+        "embedded": true,
+        "bytes": 3589,
+        "rag": {
+          "mode": "ocr",
+          "label": "PDF 文本提取",
+          "documentId": "pdf:aa1f9b45e4b371fa",
+          "title": "doc_e_phone_reimburse_v2.pdf",
+          "sourceSha256": "aa1f9b45e4b371fa0d378ff720c9897278cba6ede033acb6f4f993406ad3dd2a",
+          "pageCount": 1,
+          "parser": "pdfjs",
+          "embeddingModel": "bge-m3",
+          "indexVersion": "bge-m3@1500/190",
+          "rawMarkdown": "# 蔚蓝科技有限公司\n\n# 通讯费报销标准（2024版（修订））\n文件编号：WL-FIN-2024-018 发布日期：2024年6月1日发布，2024年7月1日生效，同时废止WL-FIN-2023-009\n第一条 为规范员工通讯费用报销，制定本标准。本标准适用于因工作需要使用个人手机号码办\n理公务的员工。\n第二条 月度报销上限如下表：\n职级 月度报销上限（元） 报销方式\n普通员工 120 定额补贴\n经理级 260 定额补贴\n总监级 400 定额补贴\n第三条 通讯费改为定额补贴制：按上限标准随工资发放，不再要求提供发票；员工实际支出超\n出上限部分由个人承担30%，经总监批准后可报销70%。\n第四条\n员工应于每月28日前提交上月通讯费发票，逾期顺延至下月处理。发票抬头须为公司全称。\n第五条 本标准由财务部负责解释。",
+          "chunks": [
+            {
+              "digest": "9878c285b4c6304855ac72c01abe15bd",
+              "pageIndices": [
+                0
+              ],
+              "chunkId": "pdf:aa1f9b45e4b371fa:p0:c0",
+              "sectionPath": "通讯费报销标准（2024版（修订））",
+              "charCount": 361
+            }
+          ]
+        },
+        "metadataKeys": [
+          "rag"
+        ]
+      }
+    ],
+    "doc_d_phone_reimburse_v1.pdf": [
+      {
+        "file_id": "5d365d0a-ed03-4315-9191-4dd29f1c3d84",
+        "embedded": true,
+        "bytes": 3480,
+        "rag": {
+          "mode": "ocr",
+          "label": "PDF 文本提取",
+          "documentId": "pdf:6a905bc0f7040167",
+          "title": "doc_d_phone_reimburse_v1.pdf",
+          "sourceSha256": "6a905bc0f704016700caa1c433347b80fb00004e197a457339d87186f6095d06",
+          "pageCount": 1,
+          "parser": "pdfjs",
+          "embeddingModel": "bge-m3",
+          "indexVersion": "bge-m3@1500/190",
+          "rawMarkdown": "# 蔚蓝科技有限公司\n\n# 通讯费报销标准（2023版）\n文件编号：WL-FIN-2023-009 发布日期：2023年2月20日发布，2023年3月1日生效\n第一条 为规范员工通讯费用报销，制定本标准。本标准适用于因工作需要使用个人手机号码办\n理公务的员工。\n第二条 月度报销上限如下表：\n职级 月度报销上限（元） 报销方式\n普通员工 100 凭发票实报实销\n经理级 200 凭发票实报实销\n总监级 350 凭发票实报实销\n第三条 通讯费在限额内凭发票实报实销，超出限额部分不予报销；限额当月有效，不予结转。\n第四条\n员工应于每月28日前提交上月通讯费发票，逾期顺延至下月处理。发票抬头须为公司全称。\n第五条 本标准由财务部负责解释。",
+          "chunks": [
+            {
+              "digest": "4559ce4875c562f059589a7ae6ee9a11",
+              "pageIndices": [
+                0
+              ],
+              "chunkId": "pdf:6a905bc0f7040167:p0:c0",
+              "sectionPath": "通讯费报销标准（2023版）",
+              "charCount": 319
+            }
+          ]
+        },
+        "metadataKeys": [
+          "rag"
+        ]
+      }
+    ]
+  },
+  "timeouts": {
+    "a3": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 139,
+      "answer": "根据考勤办法第六条的规定，员工带薪年假天数根据累计工龄年限不同而有所区别：  \n- 累计工作满1年不满10年的员工，每年享受**5天**带薪年假；  \n- 满10年不满20年的员工，每年享受**10天**带薪年假；  \n- 满20年及以上的员工，每年享受**15天**带薪年假。"
+    },
+    "a6": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 86,
+      "answer": "根据蔚蓝科技有限公司《员工考勤与休假管理办法》（文件编号 WL-HR-2024-017）第八条规定，请假3天以上（含3天）需报分管总监批准。因此，请假5天需由分管总监审批。"
+    },
+    "a9": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 27,
+      "answer": "考勤管理办法的文件编号是WL-HR-2024-017。"
+    },
+    "b1": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 54,
+      "answer": "根据文档《办公用品采购价格标准表》中的信息，A4打印纸（80g，500张/包）的最高单价是23.50元/包。"
+    },
+    "b2": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 93,
+      "answer": "根据提供的办公用品采购价格标准表，订书机（中型 24/6钉）的最高单价为32.00元。表中明确说明\"表内价格为含税最高单价，实际采购价不得高于表列价格\"，因此买一个订书机最多能花32元。"
+    },
+    "b3": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 35,
+      "answer": "根据文件规定，单笔采购金额超过5,000元需要进行三家以上供应商比价。"
+    },
+    "b4": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 17,
+      "answer": "各部门每月15号前要提交采购申请。"
+    },
+    "b5": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 60,
+      "answer": "碎纸机的保密等级是五级保密。根据办公用品采购价格标准表中的信息，碎纸机规格为\"五级保密 20L\"，属于需审批采购的物品。"
+    },
+    "b6": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 165,
+      "answer": "根据提供的办公用品采购价格标准表，表格中共列出了8种物品。这些物品包括：\n\n1. A4打印纸\n2. 签字笔\n3. 订书机\n4. 文件柜\n5. 投影仪\n6. 碎纸机\n7. 激光打印机\n8. 白板\n\n该表是蔚蓝科技有限公司于2024年1月15日发布的文件WL-ADM-2024-006中的内容，用于控制行政采购成本并统一采购价格标准。"
+    },
+    "b7": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 70,
+      "answer": "根据提供的采购价格标准表，投影仪(1080P 4000流明)的最高单价为3,450.00元。该价格为含税最高单价，实际采购价不得高于此价格。"
+    },
+    "c1": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 70,
+      "answer": "总监级在一线城市住宿每晚报销上限是1,200元。根据文件中第三章第六条规定：一线城市（北京、上海、广州、深圳）总监级每晚不超过1,200元。"
+    },
+    "c2": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 148,
+      "answer": "根据文件内容，二线城市住宿报销标准相对于一线城市是下浮20%。具体来说，一线城市（北京、上海、广州、深圳）的总监级每晚不超过1,200元、经理级每晚不超过800元、普通员工每晚不超过500元；而二线城市（成都、杭州、武汉、西安、南京等省会城市及计划单列市）各级别报销标准则分别按此标准下浮20%。"
+    },
+    "c3": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 89,
+      "answer": "出差伙食补贴每人每天150元。根据文件规定，\"第八条　出差伙食补贴按自然日计发，每人每天150元；出差当天往返的按半天75元计发。参加由接待方安排餐饮的活动当日不享受伙食补贴。\""
+    },
+    "c4": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 2,
+      "answer_len": 114,
+      "answer": "根据公司规定，出差坐飞机可以申请商务舱的情况是：\n\n1. 单程飞行时间超过8小时\n2. 夜间航班（起飞时间在22:00之后）\n\n但需要获得总监批准才能申请商务舱。其他情况下（如经济舱）是标准报销要求，软卧、一等座原则上不予报销。"
+    },
+    "u1": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 0,
+      "answer_len": 0,
+      "answer": ""
+    },
+    "u2": {
+      "status_active": false,
+      "status_http": 200,
+      "msgCount": 0,
+      "answer_len": 0,
+      "answer": ""
+    }
+  },
+  "finished": "2026-09-25T18:56:58.150Z"
+}

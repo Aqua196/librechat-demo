@@ -1,0 +1,826 @@
+{
+  "base": "https://roman-oxford-carroll-introduced.trycloudflare.com",
+  "started": "2026-09-25T18:04:28.895Z",
+  "uploads": {
+    "doc_a_attendance_policy.pdf": {
+      "file_id": "ce1e188a-aa10-4371-b7fc-db8fe8ab31a8",
+      "filepath": "/uploads/6ab62f61e3daba315361fe76/ce1e188a-aa10-4371-b7fc-db8fe8ab31a8__doc_a_attendance_policy.pdf",
+      "embedded": true,
+      "mode": "ocr",
+      "sha256": "8952227fc1e7488193189b15e76767b201b58f3e821a9a7655ff3cf92ec38b2b",
+      "http": 200
+    },
+    "doc_b_procurement_table.pdf": {
+      "file_id": "4a633dd7-bb71-46e9-96ea-53807f7bad70",
+      "filepath": "/uploads/6ab62f61e3daba315361fe76/4a633dd7-bb71-46e9-96ea-53807f7bad70__doc_b_procurement_table.pdf",
+      "embedded": true,
+      "mode": "ocr",
+      "sha256": "367e8edc2b59f3d79fbd4236d82505f8c45aa2dc0f2666a92fae57afa34b5ad6",
+      "http": 200
+    },
+    "doc_c_travel_clause_span.pdf": {
+      "file_id": "fe39d9a1-0734-4c12-8727-d71b7317decb",
+      "filepath": "/uploads/6ab62f61e3daba315361fe76/fe39d9a1-0734-4c12-8727-d71b7317decb__doc_c_travel_clause_span.pdf",
+      "embedded": true,
+      "mode": "ocr",
+      "sha256": "004aba6b3ac4724a1933073bc82e13b657dfeb7e9d19f68ef9cd18b865baac11",
+      "http": 200
+    },
+    "doc_d_phone_reimburse_v1.pdf": {
+      "file_id": "5d365d0a-ed03-4315-9191-4dd29f1c3d84",
+      "filepath": "/uploads/6ab62f61e3daba315361fe76/5d365d0a-ed03-4315-9191-4dd29f1c3d84__doc_d_phone_reimburse_v1.pdf",
+      "embedded": true,
+      "mode": "ocr",
+      "sha256": "6a905bc0f704016700caa1c433347b80fb00004e197a457339d87186f6095d06",
+      "http": 200
+    },
+    "doc_e_phone_reimburse_v2.pdf": {
+      "file_id": "f7059462-5044-40ec-84ad-2c527cd6bbe7",
+      "filepath": "/uploads/6ab62f61e3daba315361fe76/f7059462-5044-40ec-84ad-2c527cd6bbe7__doc_e_phone_reimburse_v2.pdf",
+      "embedded": true,
+      "mode": "ocr",
+      "sha256": "aa1f9b45e4b371fa0d378ff720c9897278cba6ede033acb6f4f993406ad3dd2a",
+      "http": 200
+    },
+    "doc_f_scanned_contract.pdf": {
+      "file_id": "7dd8b3c3-5a23-4a26-be3a-ae7c805793fe",
+      "filepath": "/uploads/6ab62f61e3daba315361fe76/7dd8b3c3-5a23-4a26-be3a-ae7c805793fe__doc_f_scanned_contract.pdf",
+      "embedded": true,
+      "mode": "ocr",
+      "sha256": "5ac91bfda006861fe311cd2f1967b02d604a0c0bc49b66975ecb0e42a893244b",
+      "http": 200
+    }
+  },
+  "questions": [
+    {
+      "id": "a1",
+      "user": "demo",
+      "category": "literal_keyword",
+      "question": "蔚蓝科技员工每月允许几次15分钟以内的迟到不扣款？",
+      "conversationId": "11984224-fe4a-4892-8600-aff5ac1113aa",
+      "streamId": "11984224-fe4a-4892-8600-aff5ac1113aa",
+      "latency_ms": 91739,
+      "attached_files_requested": [
+        "ce1e188a-aa10-4371-b7fc-db8fe8ab31a8"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据蔚蓝科技有限公司的考勤管理办法，员工每月允许2次15分钟以内的迟到不扣款。自当月第3次迟到起，每次迟到将扣款人民币50元，当月累计扣款上限为500元。",
+      "facts": [
+        {
+          "fact": "2次",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "2次"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a2",
+      "user": "demo",
+      "category": "colloquial",
+      "question": "我这个月第三次迟到了，要扣多少钱？",
+      "conversationId": "5e6b94fc-766e-476f-a07c-cf428645344a",
+      "streamId": "5e6b94fc-766e-476f-a07c-cf428645344a",
+      "latency_ms": 38106,
+      "attached_files_requested": [
+        "ce1e188a-aa10-4371-b7fc-db8fe8ab31a8"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据蔚蓝科技有限公司考勤管理规定，员工每月允许2次15分钟以内的迟到不予扣款；自当月第3次迟到起，每次迟到扣款人民币50元。因此，您本月第三次迟到，需扣款50元。",
+      "facts": [
+        {
+          "fact": "50元",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "50元"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a3",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 124606,
+      "conversationId": "2654c0de-9227-4c3c-997d-26222147268e",
+      "streamId": "2654c0de-9227-4c3c-997d-26222147268e",
+      "expected_facts": [
+        "5天",
+        "10天",
+        "15天"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a4",
+      "user": "demo",
+      "category": "amount",
+      "question": "病假期间工资按基本工资的百分之几发放？",
+      "conversationId": "479623ee-a7df-4434-b4a6-30e8b4e05b4f",
+      "streamId": "479623ee-a7df-4434-b4a6-30e8b4e05b4f",
+      "latency_ms": 23043,
+      "attached_files_requested": [
+        "ce1e188a-aa10-4371-b7fc-db8fe8ab31a8"
+      ],
+      "attached_files_echoed": [],
+      "answer": "病假期间工资按基本工资的80%发放。",
+      "facts": [
+        {
+          "fact": "80%",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "80%"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a5",
+      "user": "demo",
+      "category": "count_bucket",
+      "question": "工作满15年的员工每年能休几天年假？",
+      "conversationId": "cde0dd69-b9eb-4f17-a7bc-282fcad9ea28",
+      "streamId": "cde0dd69-b9eb-4f17-a7bc-282fcad9ea28",
+      "latency_ms": 73948,
+      "attached_files_requested": [
+        "ce1e188a-aa10-4371-b7fc-db8fe8ab31a8"
+      ],
+      "attached_files_echoed": [],
+      "answer": "工作满15年的员工属于“累计工作满10年不满20年”的范围，根据《员工考勤与休假管理办法》第六条规定，此类员工每年可享受带薪年假10天。",
+      "facts": [
+        {
+          "fact": "10天",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "10天"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a6",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 124585,
+      "conversationId": "dbd7708e-fcd8-4af9-9024-b265f5d4e7bb",
+      "streamId": "dbd7708e-fcd8-4af9-9024-b265f5d4e7bb",
+      "expected_facts": [
+        "总监"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a7",
+      "user": "demo",
+      "category": "time_range",
+      "question": "弹性工作制每天必须在岗的核心时间段是什么？",
+      "conversationId": "ccb757c3-323e-41a5-99f6-07f8156b7478",
+      "streamId": "ccb757c3-323e-41a5-99f6-07f8156b7478",
+      "latency_ms": 119728,
+      "attached_files_requested": [
+        "ce1e188a-aa10-4371-b7fc-db8fe8ab31a8"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据考勤与休假管理办法的规定，公司实行弹性工作制，每日核心工作时间为上午10:00至下午16:00，员工须在核心时间段在岗。",
+      "facts": [
+        {
+          "fact": "10:00",
+          "hit": true
+        },
+        {
+          "fact": "16:00",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "10:00",
+        "16:00"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a8",
+      "user": "demo",
+      "category": "date",
+      "question": "这份考勤管理办法什么时候开始生效？",
+      "conversationId": "8ed3e83d-258f-4b23-918c-0eedf19ab656",
+      "streamId": "8ed3e83d-258f-4b23-918c-0eedf19ab656",
+      "latency_ms": 27916,
+      "attached_files_requested": [
+        "ce1e188a-aa10-4371-b7fc-db8fe8ab31a8"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据提供的考勤管理办法文件，该制度自**2024年4月1日**起生效。文件中明确注明“2024年3月1日发布，2024年4月1日生效”，且第四章附则也说明“本办法...自2024年4月1日起施行”。",
+      "facts": [
+        {
+          "fact": "2024年4月1日",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "2024年4月1日"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a9",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 124545,
+      "conversationId": "93c2a622-ea00-4970-8796-5ffff10ff398",
+      "streamId": "93c2a622-ea00-4970-8796-5ffff10ff398",
+      "expected_facts": [
+        "WL-HR-2024-017"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b1",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 122290,
+      "conversationId": "1d2167f5-130e-4141-93f6-e0884db36dcc",
+      "streamId": "1d2167f5-130e-4141-93f6-e0884db36dcc",
+      "expected_facts": [
+        "23.50"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b2",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 122186,
+      "conversationId": "dc52ea3f-db95-4593-9380-7b14e1206a5c",
+      "streamId": "dc52ea3f-db95-4593-9380-7b14e1206a5c",
+      "expected_facts": [
+        "32"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b3",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 120089,
+      "conversationId": "3a8b28b2-3d64-49de-8eaf-f7b39f93380d",
+      "streamId": "3a8b28b2-3d64-49de-8eaf-f7b39f93380d",
+      "expected_facts": [
+        "5,000元"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b4",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 122421,
+      "conversationId": "efb6bbcc-a09b-4e30-9920-16ab3117ba79",
+      "streamId": "efb6bbcc-a09b-4e30-9920-16ab3117ba79",
+      "expected_facts": [
+        "15日"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b5",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 122260,
+      "conversationId": "25d5b6f5-c140-481a-a2a6-b3de5c01f5db",
+      "streamId": "25d5b6f5-c140-481a-a2a6-b3de5c01f5db",
+      "expected_facts": [
+        "五级"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b6",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 122342,
+      "conversationId": "6a9db495-1c3c-4d9a-856c-9b2a24fcc7ab",
+      "streamId": "6a9db495-1c3c-4d9a-856c-9b2a24fcc7ab",
+      "expected_facts": [
+        "8"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b7",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 122481,
+      "conversationId": "d32ae4f1-ae4e-4cef-93ee-9f4c1656336c",
+      "streamId": "d32ae4f1-ae4e-4cef-93ee-9f4c1656336c",
+      "expected_facts": [
+        "3,450"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "c1",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 120451,
+      "conversationId": "7f48ef02-af16-47c0-a681-f604735bf2a6",
+      "streamId": "7f48ef02-af16-47c0-a681-f604735bf2a6",
+      "expected_facts": [
+        "1,200元"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "c2",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 125793,
+      "conversationId": "11c5f6ef-790e-40f6-b513-1bd4f1496d01",
+      "streamId": "11c5f6ef-790e-40f6-b513-1bd4f1496d01",
+      "expected_facts": [
+        "下浮20%"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "c3",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 121623,
+      "conversationId": "496f4fc5-4d01-400c-9b5d-132a163d59fd",
+      "streamId": "496f4fc5-4d01-400c-9b5d-132a163d59fd",
+      "expected_facts": [
+        "150元"
+      ],
+      "expected_pages": [
+        2
+      ]
+    },
+    {
+      "id": "c4",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 122240,
+      "conversationId": "fa91d698-8920-4074-9b3f-8616c673e724",
+      "streamId": "fa91d698-8920-4074-9b3f-8616c673e724",
+      "expected_facts": [
+        "8小时",
+        "22:00"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "c5",
+      "user": "demo",
+      "category": "percent",
+      "question": "出差借款最多可以借到预计差旅费总额的百分之几？",
+      "conversationId": "92453936-d9e5-47ec-871a-ecbb2ce44f61",
+      "streamId": "92453936-d9e5-47ec-871a-ecbb2ce44f61",
+      "latency_ms": 38323,
+      "attached_files_requested": [
+        "fe39d9a1-0734-4c12-8727-d71b7317decb"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据提供的文件内容，出差借款最多可以借到预计差旅费总额的70%。文件中明确指出：\"员工可申请出差借款，金额不超过预计差旅费总额的7O%\"（此处\"7O%\"应为\"70%\"的表述，O是零的常见书写形式）。",
+      "facts": [
+        {
+          "fact": "70%",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "70%"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "c6",
+      "user": "demo",
+      "category": "deadline",
+      "question": "出差结束后多少个工作日内要提交报销单据？",
+      "conversationId": "90177075-b524-46b9-b6f8-fa7969f2a3bc",
+      "streamId": "90177075-b524-46b9-b6f8-fa7969f2a3bc",
+      "latency_ms": 22834,
+      "attached_files_requested": [
+        "fe39d9a1-0734-4c12-8727-d71b7317decb"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据公司规定，出差结束后15个工作日内要提交报销单据，逾期须经分管总监书面说明理由。",
+      "facts": [
+        {
+          "fact": "15个工作日",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "15个工作日"
+      ],
+      "expected_pages": [
+        2
+      ]
+    },
+    {
+      "id": "c7",
+      "user": "demo",
+      "category": "colloquial",
+      "question": "出差当天往返的话伙食补贴怎么算？",
+      "conversationId": "3827b075-694e-4c82-973f-fc4b59b38832",
+      "streamId": "3827b075-694e-4c82-973f-fc4b59b38832",
+      "latency_ms": 33066,
+      "attached_files_requested": [
+        "fe39d9a1-0734-4c12-8727-d71b7317decb"
+      ],
+      "attached_files_echoed": [],
+      "answer": "出差当天往返的伙食补贴按半天75元计发。根据文件第八条规定，出差伙食补贴按自然日计发，每人每天150元；而出差当天往返的按半天75元计发。参加由接待方安排餐饮的活动当日不享受伙食补贴。",
+      "facts": [
+        {
+          "fact": "75元",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "75元"
+      ],
+      "expected_pages": [
+        2
+      ]
+    },
+    {
+      "id": "de1",
+      "user": "demo",
+      "category": "near_duplicate_v1",
+      "question": "按2023版标准，普通员工通讯费每月报销上限是多少？",
+      "conversationId": "14ce031f-8b49-48b0-b8f2-fb97227b563b",
+      "streamId": "14ce031f-8b49-48b0-b8f2-fb97227b563b",
+      "latency_ms": 38141,
+      "attached_files_requested": [
+        "5d365d0a-ed03-4315-9191-4dd29f1c3d84",
+        "f7059462-5044-40ec-84ad-2c527cd6bbe7"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据2023版《通讯费报销标准》（文件编号：WL-FIN-2023-009），普通员工的月度通讯费报销上限为100元，报销方式为凭发票实报实销。",
+      "facts": [
+        {
+          "fact": "100元",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "100元"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "de2",
+      "user": "demo",
+      "category": "near_duplicate_v2",
+      "question": "按2024版修订标准，经理级通讯费每月补贴上限是多少？",
+      "conversationId": "45237984-1eab-430d-8271-cf5ac9a9901b",
+      "streamId": "45237984-1eab-430d-8271-cf5ac9a9901b",
+      "latency_ms": 32964,
+      "attached_files_requested": [
+        "5d365d0a-ed03-4315-9191-4dd29f1c3d84",
+        "f7059462-5044-40ec-84ad-2c527cd6bbe7"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据2024版修订标准（文件编号：WL-FIN-2024-018），经理级通讯费每月补贴上限为**260元**。该标准明确以定额补贴方式执行，按月随工资发放，不需提供发票，且超出上限部分由个人承担30%、经总监批准后可报销70%。",
+      "facts": [
+        {
+          "fact": "260元",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "260元"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "de3",
+      "user": "demo",
+      "category": "near_duplicate_v2",
+      "question": "新版通讯费标准下，超出上限的部分怎么处理？",
+      "conversationId": "3119613c-9a5a-4d4f-94f3-7709167f9c20",
+      "streamId": "3119613c-9a5a-4d4f-94f3-7709167f9c20",
+      "latency_ms": 48345,
+      "attached_files_requested": [
+        "5d365d0a-ed03-4315-9191-4dd29f1c3d84",
+        "f7059462-5044-40ec-84ad-2c527cd6bbe7"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据最新的通讯费报销标准（2024版修订），超出月度报销上限的部分处理方式如下：\n\n员工实际支出超出上限部分，由个人承担30%，经总监批准后可报销70%。\n\n这项规定在2024年7月1日生效的通讯费报销标准中明确说明，该标准已废止2023版。新标准采用定额补贴制，按各职级的月度报销上限（普通员工120元、经理级260元、总监级400元）随工资发放，不再要求提供发票。",
+      "facts": [
+        {
+          "fact": "30%",
+          "hit": true
+        },
+        {
+          "fact": "70%",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "30%",
+        "70%"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "de4",
+      "user": "demo",
+      "category": "near_duplicate_v1",
+      "question": "旧版通讯费报销需要什么凭证，超过限额怎么办？",
+      "conversationId": "f9ce9c59-a621-4db8-b851-0fa1ccc7ef08",
+      "streamId": "f9ce9c59-a621-4db8-b851-0fa1ccc7ef08",
+      "latency_ms": 53845,
+      "attached_files_requested": [
+        "5d365d0a-ed03-4315-9191-4dd29f1c3d84",
+        "f7059462-5044-40ec-84ad-2c527cd6bbe7"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据2023版通讯费报销标准（旧版），需要以下信息：\n\n1. 旧版（2023版）需要提交的凭证：电话发票\n   - 员工应于每月28日前提交上月通讯费发票\n   - 发票抬头必须为公司全称\n\n2. 超出限额的处理方式：\n   - 超出限额部分不予报销\n   - 限额当月有效，不予结转（即当月超出限额的费用无法在下月继续报销）\n\n旧版通讯费报销采用\"凭发票实报实销\"的方式，按照职级设定月度报销上限（普通员工100元、经理级200元、总监级350元），超出该标准部分不予以报销。",
+      "facts": [
+        {
+          "fact": "发票",
+          "hit": true
+        },
+        {
+          "fact": "不予报销",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": true,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "发票",
+        "不予报销"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "de5",
+      "user": "demo",
+      "category": "near_duplicate_v2",
+      "question": "哪份文件废止了WL-FIN-2023-009？",
+      "conversationId": "6a91c9a2-88b8-47f9-930d-9cacb9568101",
+      "streamId": "6a91c9a2-88b8-47f9-930d-9cacb9568101",
+      "latency_ms": 48927,
+      "attached_files_requested": [
+        "5d365d0a-ed03-4315-9191-4dd29f1c3d84",
+        "f7059462-5044-40ec-84ad-2c527cd6bbe7"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据提供的信息，WL-FIN-2024-018废止了WL-FIN-2023-009。",
+      "facts": [
+        {
+          "fact": "WL-FIN-2024-018",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "WL-FIN-2024-018"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "f1",
+      "user": "demo",
+      "category": "scanned_doc",
+      "question": "305会议室每日租金是多少？",
+      "conversationId": "46ec23d4-ad2d-4d69-a2f8-ef104f4a2304",
+      "streamId": "46ec23d4-ad2d-4d69-a2f8-ef104f4a2304",
+      "latency_ms": 35770,
+      "attached_files_requested": [
+        "7dd8b3c3-5a23-4a26-be3a-ae7c805793fe"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据合同中第三条约定，305会议室的每日租金为人民币800元（按实际使用日结算）。",
+      "facts": [
+        {
+          "fact": "800元",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "800元"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "f2",
+      "user": "demo",
+      "category": "scanned_doc",
+      "question": "会议室租赁押金是多少？",
+      "conversationId": "16f1db96-263b-4465-8913-19149c3cd0da",
+      "streamId": "16f1db96-263b-4465-8913-19149c3cd0da",
+      "latency_ms": 20285,
+      "attached_files_requested": [
+        "7dd8b3c3-5a23-4a26-be3a-ae7c805793fe"
+      ],
+      "attached_files_echoed": [],
+      "answer": "会议室租赁押金为人民币5,000元。根据协议第四条约定，乙方需在签约时支付该押金，协议期满且无损坏的情况下将无息退还。",
+      "facts": [
+        {
+          "fact": "5,000元",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "5,000元"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "r1",
+      "user": "demo",
+      "category": "no_answer",
+      "question": "公司年终奖的发放标准是什么？",
+      "conversationId": "fd3eb1d5-221a-45f8-ab2d-df98b7e7c3fb",
+      "streamId": "fd3eb1d5-221a-45f8-ab2d-df98b7e7c3fb",
+      "latency_ms": 35592,
+      "attached_files_requested": [
+        "ce1e188a-aa10-4371-b7fc-db8fe8ab31a8"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据提供的《员工考勤与休假管理办法》文件内容，该文档仅涉及考勤制度和休假规定，未包含公司年终奖的发放标准相关信息。年终奖通常属于薪酬福利管理范畴，本文件中无相关条款说明。建议您查阅公司《薪酬福利管理办法》或其他人力资源文件以获取准确信息。",
+      "facts": [],
+      "recall_hit": null,
+      "refused": false,
+      "must_refuse": true,
+      "refusal_correct": false,
+      "expected_facts": [],
+      "expected_pages": []
+    },
+    {
+      "id": "r2",
+      "user": "demo",
+      "category": "no_answer",
+      "question": "出差时家属同行的费用怎么报销？",
+      "conversationId": "ef2f6398-0a16-475c-b04e-e146dc514625",
+      "streamId": "ef2f6398-0a16-475c-b04e-e146dc514625",
+      "latency_ms": 61077,
+      "attached_files_requested": [
+        "fe39d9a1-0734-4c12-8727-d71b7317decb"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据您提供的文档内容，我无法回答关于\"出差时家属同行的费用怎么报销\"的具体问题。在您分享的《差旅费报销细则》文档中，没有关于家属同行费用报销的相关条款或说明。\n\n该文档主要涵盖了：\n- 差旅费报销的时限（出差结束后15个工作日内）\n- 报销所需文件（出差申请单、交通票据、住宿发票等）\n- 费用标准（包括住宿费、伙食补贴、市内交通费等）\n- 出差审批流程和借款规定\n\n但文档中没有提及家属同行费用的报销政策，也没有说明在何种情况下可以报销家属的交通、住宿等费用。\n\n如果您需要这方面的具体报销规定，建议您：\n1. 询问公司的财务部门或人力资源部门\n2. 查看是否有其他特定的差旅政策文件（可能针对家庭成员出行有特别规定）\n3. 了解公司是否有特殊情况下可以报销家属费用的流程\n\n我无法基于现有的文档内容为您提供准确答案。",
+      "facts": [],
+      "recall_hit": null,
+      "refused": true,
+      "must_refuse": true,
+      "refusal_correct": true,
+      "expected_facts": [],
+      "expected_pages": []
+    },
+    {
+      "id": "r3",
+      "user": "demo",
+      "category": "no_answer",
+      "question": "食堂午餐几点开始供应？",
+      "conversationId": "4887470d-a39a-47c4-bf40-4407264ead5d",
+      "streamId": "4887470d-a39a-47c4-bf40-4407264ead5d",
+      "latency_ms": 27996,
+      "attached_files_requested": [
+        "4a633dd7-bb71-46e9-96ea-53807f7bad70"
+      ],
+      "attached_files_echoed": [],
+      "answer": "I don't know when the canteen lunch starts being served. The document provided is about office supplies procurement price standards for Blue Sky Technology Co., Ltd., and doesn't contain any information about canteen lunch service times.",
+      "facts": [],
+      "recall_hit": null,
+      "refused": false,
+      "must_refuse": true,
+      "refusal_correct": false,
+      "expected_facts": [],
+      "expected_pages": []
+    },
+    {
+      "id": "u1",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 127084,
+      "conversationId": "2e421bbd-82b8-409e-bf92-e68bc5ddc718",
+      "streamId": "2e421bbd-82b8-409e-bf92-e68bc5ddc718",
+      "expected_facts": [],
+      "expected_pages": []
+    },
+    {
+      "id": "u2",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 122209,
+      "conversationId": "f3740198-68fc-4730-9922-a4b9170f8383",
+      "streamId": "f3740198-68fc-4730-9922-a4b9170f8383",
+      "expected_facts": [],
+      "expected_pages": []
+    }
+  ],
+  "notes": [],
+  "finished": "2026-09-25T18:53:02.355Z"
+}

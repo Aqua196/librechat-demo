@@ -44,9 +44,14 @@
 
 ## 评测（独立 Agent C，黑盒）
 
-- 6 合成PDF + 3 配对JSON + 35 题，`demo/eval/`（run_eval.js/run_checks.js/questions.json/results-*.json/REPORT.md）。
+- 6 合成PDF + 3 配对JSON + 35 题，`demo/eval/`（run_eval.js/run_checks.js/questions.json/results-*.json/REPORT*.md）。
 - 基线：召回命中 28/28（跨页+近似文档区分全对）；权限 20 探针全绿；扫描件显式失败；p50 延迟 30.5s。
-- 复测（合并后代码）：见 `demo/eval/REPORT-final.md`。
+- 复测（独立 Agent C-verify，合并后代码，`REPORT-final.md`）：
+  - 上传 6/6（扫描件 doc_f 经配对导入全链通，f1/f2 两题全对）；
+  - 事实题最终正确 30/30（窗口内 16/30——p50 延迟 30.5s→91.7s、16 题超 120s 评测限时，事后取回均完整正确）；
+  - 拒答 3/3；权限/生命周期探针全绿与基线一致；
+  - 实机确认 `parser:'pdfjs'`、`indexVersion:'bge-m3@1500/190'`、chunks 带 chunkId/sectionPath/charCount；doc_a 文档级 pair `pageIndices:[]`；
+  - 已知项：u1/u2 两条 user2 探针 `msgs=0`（未产出回答，API 上无消息可取，未复现基线的编造引用——记录为待查异常）；延迟 ×3 与大证据上下文+CPU 推理相关，为记录在案的代价。
 
 ## 多 Agent 协作实况（如实记录）
 
