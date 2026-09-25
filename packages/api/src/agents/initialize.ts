@@ -10,6 +10,8 @@ import {
   isAgentsEndpoint,
   replaceSpecialVars,
   providerEndpointMap,
+  advancedOverridesApply,
+  advancedGenerationParamKeys,
 } from 'librechat-data-provider';
 import type {
   AgentToolResources,
@@ -602,11 +604,50 @@ export async function initializeAgent(
     ),
   );
 
-  const { resendFiles, maxContextTokens, modelOptions, autonomyLevel } = extractLibreChatParams(
-    _modelOptions as Record<string, unknown>,
-  );
+  const {
+    resendFiles,
+    maxContextTokens,
+    modelOptions,
+    autonomyLevel,
+    advancedParamsEnabled,
+    advancedParamsModel,
+  } = extractLibreChatParams(_modelOptions as Record<string, unknown>);
 
   const provider = agent.provider;
+
+  /**
+   * Conversation-sourced generation-param overrides only apply when the
+   * user enabled advanced params for the model being requested. For the
+   * agents endpoint, `agent.model_parameters` is admin/agent config and
+   * stays untouched; everywhere else it mirrors the conversation.
+   */
+  if (
+    !advancedOverridesApply({
+      enabled: advancedParamsEnabled,
+      currentModel: agent.model,
+      owningModel: advancedParamsModel,
+    })
+  ) {
+    const overrideSources: Record<string, unknown>[] = [
+      (endpointOption?.model_parameters ?? {}) as Record<string, unknown>,
+    ];
+    if (!isAgentsEndpoint(endpointOption?.endpoint)) {
+      overrideSources.push((agent.model_parameters ?? {}) as Record<string, unknown>);
+    }
+    const dropped: string[] = [];
+    for (const key of advancedGenerationParamKeys) {
+      if (overrideSources.some((source) => key in source) && key in modelOptions) {
+        delete (modelOptions as Record<string, unknown>)[key];
+        dropped.push(key);
+      }
+    }
+    if (dropped.length > 0) {
+      logger.debug(
+        `[initializeAgent] Advanced params not applied (enabled=${advancedParamsEnabled ?? false}, ` +
+          `owningModel=${advancedParamsModel ?? 'none'}, model=${agent.model}): ${dropped.join(', ')}`,
+      );
+    }
+  }
   agent.endpoint = provider;
 
   /**

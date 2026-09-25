@@ -11,6 +11,8 @@ type LibreChatParams = {
   fileTokenLimit?: number;
   modelLabel?: string | null;
   autonomyLevel?: number;
+  advancedParamsEnabled?: boolean;
+  advancedParamsModel?: string;
 };
 
 /**
@@ -37,6 +39,10 @@ export function extractLibreChatParams(
   const fileTokenLimit = (delete modelOptions.fileTokenLimit, options.fileTokenLimit);
   const modelLabel = (delete modelOptions.modelLabel, options.modelLabel);
   const autonomyLevel = (delete modelOptions.autonomyLevel, options.autonomyLevel);
+  const advancedParamsEnabled =
+    (delete modelOptions.advancedParamsEnabled, options.advancedParamsEnabled);
+  const advancedParamsModel =
+    (delete modelOptions.advancedParamsModel, options.advancedParamsModel);
 
   return {
     modelOptions: modelOptions as Omit<
@@ -49,5 +55,7 @@ export function extractLibreChatParams(
     resendFiles,
     modelLabel,
     autonomyLevel,
+    advancedParamsEnabled,
+    advancedParamsModel,
   };
 }

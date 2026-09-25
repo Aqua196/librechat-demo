@@ -67,6 +67,8 @@ export const excludedKeys = new Set([
   'spec',
   'disableParams',
   'chatProjectId',
+  'advancedParamsEnabled',
+  'advancedParamsModel',
 ]);
 
 export enum SettingsViews {

@@ -984,6 +984,9 @@ export const tConversationSchema = z.object({
   fileTokenLimit: coerceNumber.optional(),
   /* autonomy: discrete 1-5 preference resolved server-side into instructions */
   autonomyLevel: z.number().int().min(1).max(5).optional(),
+  /* advanced params: master switch + owning model for override scoping */
+  advancedParamsEnabled: z.boolean().optional(),
+  advancedParamsModel: z.string().optional(),
   /** @deprecated */
   resendImages: z.boolean().optional(),
   /** @deprecated Prefer `modelLabel` over `chatGptLabel` */
@@ -1107,6 +1110,8 @@ export const tQueryParamsSchema = tConversationSchema
     fileTokenLimit: true,
     /** @endpoints openAI, custom, azureOpenAI, google, anthropic, bedrock, agents */
     autonomyLevel: true,
+  advancedParamsEnabled: true,
+  advancedParamsModel: true,
   })
   .merge(
     z.object({
@@ -1200,6 +1205,8 @@ export const googleBaseSchema = tConversationSchema.pick({
   spec: true,
   maxContextTokens: true,
   autonomyLevel: true,
+  advancedParamsEnabled: true,
+  advancedParamsModel: true,
 });
 
 export const googleSchema = googleBaseSchema
@@ -1322,6 +1329,8 @@ export const agentsBaseSchema = tConversationSchema.pick({
   greeting: true,
   maxContextTokens: true,
   autonomyLevel: true,
+  advancedParamsEnabled: true,
+  advancedParamsModel: true,
 });
 
 export const agentsSchema = agentsBaseSchema
@@ -1387,6 +1396,8 @@ export const openAIBaseSchema = tConversationSchema.pick({
   disableStreaming: true,
   fileTokenLimit: true,
   autonomyLevel: true,
+  advancedParamsEnabled: true,
+  advancedParamsModel: true,
 });
 
 export const openAISchema = openAIBaseSchema
@@ -1444,6 +1455,8 @@ export const anthropicBaseSchema = tConversationSchema.pick({
   stop: true,
   stream: true,
   autonomyLevel: true,
+  advancedParamsEnabled: true,
+  advancedParamsModel: true,
 });
 
 export const anthropicSchema = anthropicBaseSchema
@@ -1472,6 +1485,8 @@ export const compactAgentsBaseSchema = tConversationSchema.pick({
   instructions: true,
   additional_instructions: true,
   autonomyLevel: true,
+  advancedParamsEnabled: true,
+  advancedParamsModel: true,
 });
 
 export const compactAgentsSchema = compactAgentsBaseSchema

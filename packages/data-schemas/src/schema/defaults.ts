@@ -191,6 +191,14 @@ export const conversationPreset: {
   autonomyLevel: {
     type: NumberConstructor;
   };
+  /** Master switch for user-set advanced generation params */
+  advancedParamsEnabled: {
+    type: BooleanConstructor;
+  };
+  /** Model the saved advanced-param overrides belong to */
+  advancedParamsModel: {
+    type: StringConstructor;
+  };
 } = {
   endpoint: {
     type: String,
@@ -360,5 +368,13 @@ export const conversationPreset: {
   /** Conversation-level autonomy preference (1-5), resolved server-side */
   autonomyLevel: {
     type: Number,
+  },
+  /** Master switch for user-set advanced generation params */
+  advancedParamsEnabled: {
+    type: Boolean,
+  },
+  /** Model the saved advanced-param overrides belong to */
+  advancedParamsModel: {
+    type: String,
   },
 };
