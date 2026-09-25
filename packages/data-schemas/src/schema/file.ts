@@ -135,6 +135,40 @@ const file: Schema<IMongoFile> = new Schema(
         ),
         default: undefined,
       },
+      /* RAG ingest provenance written by the vector-embedding path:
+       * how the text was produced plus the chunk digest -> 0-based page
+       * index map used to enrich file_search citations. Absent on files
+       * embedded before this field existed or embedded as non-PDF. */
+      rag: {
+        type: new Schema(
+          {
+            mode: {
+              type: String,
+              enum: ['fixture', 'text-extract', 'ocr'],
+              required: true,
+            },
+            label: { type: String, required: true },
+            documentId: { type: String },
+            title: { type: String },
+            sourceSha256: { type: String },
+            pageCount: { type: Number },
+            chunks: {
+              type: [
+                new Schema(
+                  {
+                    digest: { type: String, required: true },
+                    pageIndices: { type: [Number], default: [] },
+                  },
+                  { _id: false },
+                ),
+              ],
+              default: undefined,
+            },
+          },
+          { _id: false },
+        ),
+        default: undefined,
+      },
     },
     expiresAt: {
       /* Short-lived upload TTL managed by MongoDB. This is separate from
