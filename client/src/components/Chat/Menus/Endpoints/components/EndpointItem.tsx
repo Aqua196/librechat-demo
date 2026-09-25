@@ -3,6 +3,7 @@ import { VisuallyHidden } from '@ariakit/react';
 import { Spinner, TooltipAnchor } from '@librechat/client';
 import { CheckCircle2, MousePointerClick, SettingsIcon } from 'lucide-react';
 import { EModelEndpoint, isAgentsEndpoint, isAssistantsEndpoint } from 'librechat-data-provider';
+import { useUserKeyQuery } from 'librechat-data-provider/react-query';
 import type { TModelSpec } from 'librechat-data-provider';
 import type { Endpoint } from '~/common';
 import { CustomMenu as Menu, CustomMenuItem as MenuItem, CustomMenuSeparator } from '../CustomMenu';
@@ -11,7 +12,7 @@ import { filterModels, shouldRenderEndpointOption } from '../utils';
 import { useModelSelectorContext } from '../ModelSelectorContext';
 import { renderEndpointModels } from './EndpointModelItem';
 import { ModelSpecItem } from './ModelSpecItem';
-import { useLocalize, useUserKey } from '~/hooks';
+import { useLocalize } from '~/hooks';
 import { cn } from '~/utils';
 
 interface EndpointItemProps {
@@ -165,8 +166,11 @@ export function EndpointItem({ endpoint, endpointIndex }: EndpointItemProps) {
     () => endpointRequiresUserKey(endpoint.value),
     [endpointRequiresUserKey, endpoint.value],
   );
-  const { getExpiry } = useUserKey(endpoint.value);
-  const requiresKey = isUserProvided === true && !getExpiry();
+  const { data: userKey } = useUserKeyQuery(endpoint.value);
+  const expiresAt = userKey?.expiresAt;
+  const hasProvidedKey =
+    expiresAt != null && (expiresAt === 'never' || new Date(expiresAt) > new Date());
+  const requiresKey = isUserProvided === true && !hasProvidedKey;
   const hasModels = endpoint.hasModels === true && !requiresKey;
 
   const isAssistantsNotLoaded =
