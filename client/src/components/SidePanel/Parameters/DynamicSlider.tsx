@@ -79,7 +79,7 @@ function DynamicSlider({
           acc[index] = option;
           return acc;
         },
-        {} as Record<number, string>,
+        {} as Record<number, string | number>,
       );
     }
     return {};

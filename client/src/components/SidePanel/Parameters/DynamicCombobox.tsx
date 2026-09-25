@@ -41,7 +41,7 @@ function DynamicCombobox({
       return _items;
     }
     return (_options ?? []).map((option) => ({
-      label: option,
+      label: String(option),
       value: option,
     }));
   }, [_options, _items]);

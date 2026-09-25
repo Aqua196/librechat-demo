@@ -93,7 +93,7 @@ function DynamicDropdown({
             disabled={readonly}
             value={selectedValue}
             setValue={handleChange}
-            availableValues={options}
+            availableValues={options.map(String)}
             containerClassName="w-full"
             className="py-1.5"
             id={`${settingKey}-dynamic-dropdown`}
