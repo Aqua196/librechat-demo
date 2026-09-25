@@ -266,7 +266,7 @@ const openAIParams: Record<string, SettingDefinition> = {
       ReasoningEffort.xhigh,
     ],
     enumMappings: {
-      [ReasoningEffort.unset]: 'com_ui_auto',
+      [ReasoningEffort.unset]: 'com_ui_model_default',
       [ReasoningEffort.none]: 'com_ui_none',
       [ReasoningEffort.minimal]: 'com_ui_minimal',
       [ReasoningEffort.low]: 'com_ui_low',
