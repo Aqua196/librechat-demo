@@ -5,9 +5,11 @@ import { logger } from '@librechat/data-schemas';
 import { FileSources } from 'librechat-data-provider';
 import { logAxiosError } from '~/utils/axios';
 import { generateShortLivedToken } from '~/crypto/jwt';
-import { prepareOcrChunks } from './chunks';
+import { prepareOcrChunks, digestChunkText } from './chunks';
+import { pdfjsOcrSource } from './extract';
 import { fixtureOcrSource, computeFileSha256 } from './fixture';
 import { pairedOcrSource } from './pairs';
+import type { PreparedChunk } from './chunks';
 import type { NormalizedOcrDocument } from './fixture';
 import type { ServerRequest } from '~/types/http';
 
@@ -28,6 +30,9 @@ const MODE_LABELS: Record<RagMode, string> = {
 const SCANNED_PDF_ERROR =
   '暂不支持：该 PDF 没有可提取的文本层（扫描件需要接入真实 OCR）。' +
   'This PDF has no extractable text; a real OCR provider is not connected.';
+
+/** `rawMarkdown` is capped so metadata stays bounded on huge documents. */
+const RAW_MARKDOWN_MAX_CHARS = 200000;
 
 export interface RagChunkRef {
   /** MD5 digest of the chunk's page_content, matching rag_api's `metadata.digest`. */
@@ -199,6 +204,28 @@ const isPdfFile = (file: EmbeddableFile): boolean =>
 const isOcrCandidate = (file: EmbeddableFile): boolean =>
   isPdfFile(file) || /^image\//i.test(file.mimetype ?? '');
 
+/** Embedding model recorded for provenance; env-overridable, bge-m3 default. */
+const embeddingModel = (): string => process.env.EMBEDDINGS_MODEL ?? 'bge-m3';
+
+/**
+ * Index fingerprint (`<model>@<chunkSize>/<overlap>`): chunks produced under
+ * one config are unsafe to reuse under another. `RAG_INDEX_VERSION` overrides
+ * the whole fingerprint when an operator wants to pin or bump it manually.
+ */
+const indexVersion = (): string =>
+  process.env.RAG_INDEX_VERSION ??
+  `${embeddingModel()}@${process.env.CHUNK_SIZE ?? '1500'}/${process.env.CHUNK_OVERLAP ?? '190'}`;
+
+const rawMarkdownFields = (
+  doc: NormalizedOcrDocument,
+): Pick<RagFileMetadata, 'rawMarkdown' | 'rawMarkdownOmitted'> => {
+  const rawMarkdown = doc.pages.map((page) => page.markdown).join('\n\n');
+  if (rawMarkdown.length > RAW_MARKDOWN_MAX_CHARS) {
+    return { rawMarkdownOmitted: 'size-limit' };
+  }
+  return { rawMarkdown };
+};
+
 const resolveOcrDocument = async (
   file: EmbeddableFile,
 ): Promise<{ doc: NormalizedOcrDocument; parser: string } | null> => {
@@ -213,6 +240,7 @@ const resolveOcrDocument = async (
   const sources: Array<{ source: (typeof fixtureOcrSource)['match']; parser: string }> = [
     { source: fixtureOcrSource.match, parser: 'fixture' },
     { source: pairedOcrSource.match, parser: 'ocr-pair' },
+    { source: pdfjsOcrSource.match, parser: 'pdfjs' },
   ];
   for (const { source, parser } of sources) {
     const doc = await source(context);
@@ -225,12 +253,29 @@ const resolveOcrDocument = async (
    * an `OcrDocumentSource` here (e.g. keyed by file type/storage location)
    * that returns the same `NormalizedOcrDocument` contract. Do not map
    * arbitrary files onto the demo fixture — `fixtureOcrSource` only matches
-   * by SHA-256 of the exact demo PDF.
+   * by SHA-256 of the exact demo PDF. `pdfjsOcrSource` covers PDFs with a
+   * text layer; anything else falls through to the raw rag_api `/embed` path.
    */
   return null;
 };
 
-const embedFixtureDocument = async ({
+const ragLabelFor = (parser: string, doc: NormalizedOcrDocument): string => {
+  if (parser === 'fixture') {
+    return MODE_LABELS[RagModes.fixture];
+  }
+  if (parser === 'pdfjs') {
+    return MODE_LABELS[RagModes.textExtract];
+  }
+  return doc.documentLevel === true ? '配对 OCR 导入（文档级引用）' : '配对 OCR 导入';
+};
+
+/**
+ * Shared normalized-document embed path: one `/embed` call per prepared chunk
+ * under the same `file_id`, then a `GET /documents` readback whose digests are
+ * aligned back to our chunk list. Used by fixture, paired-OCR and pdfjs
+ * sources alike — they differ only in how the document was produced.
+ */
+const embedNormalizedDocument = async ({
   jwtToken,
   doc,
   fileId,
@@ -268,15 +313,15 @@ const embedFixtureDocument = async ({
 
   const records = await readbackDocuments({ jwtToken, fileId });
   const chunkRefs: RagChunkRef[] = [];
+  const claimed = new Set<number>();
   let unaligned = 0;
   for (const record of records) {
     const digest = record.metadata?.digest;
     if (typeof digest !== 'string' || digest.length === 0) {
       continue;
     }
-    const owner = chunks.find((chunk) => chunk.text.includes(record.page_content));
-    const pageIndices =
-      owner != null && doc.documentLevel !== true ? [owner.pageIndex] : [];
+    const owner = ownerForRecord(chunks, claimed, record);
+    const pageIndices = owner != null && doc.documentLevel !== true ? [owner.pageIndex] : [];
     if (pageIndices.length === 0 && doc.documentLevel !== true) {
       unaligned++;
     }
@@ -294,22 +339,54 @@ const embedFixtureDocument = async ({
     );
   }
 
-  const label =
-    parser === 'fixture'
-      ? MODE_LABELS[RagModes.fixture]
-      : doc.documentLevel === true
-        ? '配对 OCR 导入（文档级引用）'
-        : '配对 OCR 导入';
   return {
     mode: doc.processingMode === 'fixture' ? RagModes.fixture : RagModes.ocr,
-    label,
+    label: ragLabelFor(parser, doc),
     documentId: doc.documentId,
     title: doc.title,
     sourceSha256: doc.sourceSha256,
     pageCount: doc.documentLevel === true ? undefined : doc.pages.length,
     parser,
+    embeddingModel: embeddingModel(),
+    indexVersion: indexVersion(),
+    ...rawMarkdownFields(doc),
     chunks: chunkRefs,
   };
+};
+
+/**
+ * Maps a readback record to its prepared chunk. rag_api chunks are stored in
+ * append order, so identical chunk texts (a repeated page header, say) must
+ * be claimed positionally — `find(text.includes)` alone always lands on the
+ * first copy and misaligns later pages. Digest match is tried first (exact
+ * when rag_api stored our chunk verbatim), then a contains-match over
+ * unclaimed chunks, then a stale contains-match for re-split tails.
+ */
+const ownerForRecord = (
+  chunks: PreparedChunk[],
+  claimed: Set<number>,
+  record: RagDocumentRecord,
+): PreparedChunk | undefined => {
+  const digest = record.metadata?.digest;
+  const byDigest = chunks.findIndex(
+    (chunk, index) =>
+      !claimed.has(index) && typeof digest === 'string' && digestChunkText(chunk.text) === digest,
+  );
+  const byContent =
+    byDigest === -1
+      ? chunks.findIndex(
+          (chunk, index) => !claimed.has(index) && chunk.text.includes(record.page_content),
+        )
+      : byDigest;
+  const index =
+    byContent === -1
+      ? chunks.findIndex((chunk) => chunk.text.includes(record.page_content))
+      : byContent;
+  if (index === -1) {
+    return undefined;
+  }
+  claimed.add(index);
+  return chunks[index];
 };
 
 const embedNativeDocument = async ({
@@ -364,7 +441,11 @@ const embedNativeDocument = async ({
   return {
     mode: RagModes.textExtract,
     label: MODE_LABELS[RagModes.textExtract],
+    sourceSha256: await computeFileSha256(file.path),
     pageCount: maxPage + 1 > 0 ? maxPage + 1 : undefined,
+    parser: 'rag-api',
+    embeddingModel: embeddingModel(),
+    indexVersion: indexVersion(),
     chunks: chunkRefs,
   };
 };
@@ -402,7 +483,7 @@ export const embedFileForRag = async ({
     const ocrDocument = await resolveOcrDocument(file);
     let ragMetadata: RagFileMetadata | undefined;
     if (ocrDocument != null) {
-      ragMetadata = await embedFixtureDocument({
+      ragMetadata = await embedNormalizedDocument({
         jwtToken,
         doc: ocrDocument.doc,
         fileId: file_id,

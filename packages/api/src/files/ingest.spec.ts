@@ -2,13 +2,26 @@ import os from 'os';
 import fs from 'fs';
 import path from 'path';
 import axios from 'axios';
+import FormData from 'form-data';
 import { createHash } from 'crypto';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { embedFileForRag } from './ingest';
+import { digestChunkText, prepareOcrChunks } from './chunks';
+import { extractPdfPages, markdownPagesFromItems } from './extract';
 import { resetOcrFixtureCache } from './fixture';
+import type { TextItem } from 'pdfjs-dist/types/src/display/api';
+import type { NormalizedOcrDocument } from './fixture';
 import type { ServerRequest } from '~/types/http';
 
 jest.mock('axios');
 const mockedAxios = axios as jest.Mocked<typeof axios>;
+
+// pdfjs-dist v5 is ESM-only and cannot be evaluated by jest — the boundary
+// is mocked; extraction logic itself is exercised via markdownPagesFromItems.
+jest.mock('pdfjs-dist/legacy/build/pdf.mjs', () => ({
+  getDocument: jest.fn(),
+}));
+const mockGetDocument = getDocument as jest.Mock;
 
 const tmpDirs: string[] = [];
 
@@ -23,6 +36,58 @@ const writeFile = (dir: string, name: string, contents: Buffer | string): string
   fs.writeFileSync(filePath, contents);
   return filePath;
 };
+
+const shaOf = (filePath: string): string =>
+  createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+
+const textItem = (str: string, scale: number, y: number): TextItem => ({
+  str,
+  dir: 'ltr',
+  transform: [scale, 0, 0, scale, 72, y],
+  width: str.length * scale,
+  height: scale,
+  fontName: 'F1',
+  hasEOL: false,
+});
+
+const fakePdf = (pages: TextItem[][]) => ({
+  numPages: pages.length,
+  getPage: async (pageNumber: number) => ({
+    getTextContent: async () => ({ items: pages[pageNumber - 1] }),
+  }),
+  destroy: async () => undefined,
+});
+
+const servePdfItems = (pages: TextItem[][]): void => {
+  mockGetDocument.mockImplementation(() => ({ promise: Promise.resolve(fakePdf(pages)) }));
+};
+
+/**
+ * Mirrors the demo PDF's structure: a small page header (8.5pt), an h1 title
+ * (18pt), h2 section heads (13.5pt) and body text (10.5pt). y drops as the
+ * page goes down; intra-paragraph steps are ~14pt and block gaps ~30-40pt.
+ */
+const DEMO_PDF_ITEMS: TextItem[][] = [
+  [
+    textItem('虚构页眉', 8.5, 800),
+    textItem('主标题', 18, 760),
+    textItem('主标题下正文第一行。', 10.5, 722),
+    textItem('主标题下正文第二行。', 10.5, 708),
+    textItem('主标题下正文第三行。', 10.5, 694),
+    textItem('第一章 概况', 13.5, 664),
+    textItem('第一章正文第一行。', 10.5, 634),
+    textItem('第一章正文第二行。', 10.5, 620),
+    textItem('第一章正文第三行。', 10.5, 606),
+  ],
+  [
+    textItem('虚构页眉', 8.5, 800),
+    textItem('第二章 规则', 13.5, 760),
+    textItem('第二章正文第一行。', 10.5, 724),
+    textItem('第二章正文第二行。', 10.5, 710),
+    textItem('第二章正文第三行。', 10.5, 696),
+  ],
+  [textItem('虚构页眉', 8.5, 800), textItem('无标题延续正文。', 10.5, 760)],
+];
 
 const makeReq = (): ServerRequest => ({ user: { id: 'user-1' } }) as unknown as ServerRequest;
 
@@ -69,11 +134,17 @@ const writeFixtureFor = (dir: string, sha256: string): void => {
 describe('embedFileForRag', () => {
   const originalFixtureEnv = process.env.LIBRECHAT_RAG_FIXTURE_FILE;
   const originalRagUrl = process.env.RAG_API_URL;
+  const originalPairsEnv = process.env.LIBRECHAT_OCR_PAIRS_DIR;
 
   beforeEach(() => {
     process.env.JWT_SECRET = 'test-secret';
     process.env.RAG_API_URL = 'http://rag.test';
     resetOcrFixtureCache();
+    // Default: pdfjs cannot parse the synthetic byte fixtures — the source
+    // catches this and defers to the raw rag_api path.
+    mockGetDocument.mockImplementation(() => ({
+      promise: Promise.reject(new Error('InvalidPDFException: Invalid PDF structure')),
+    }));
   });
 
   afterEach(() => {
@@ -88,6 +159,11 @@ describe('embedFileForRag', () => {
       delete process.env.RAG_API_URL;
     } else {
       process.env.RAG_API_URL = originalRagUrl;
+    }
+    if (originalPairsEnv == null) {
+      delete process.env.LIBRECHAT_OCR_PAIRS_DIR;
+    } else {
+      process.env.LIBRECHAT_OCR_PAIRS_DIR = originalPairsEnv;
     }
   });
 
@@ -244,5 +320,219 @@ describe('embedFileForRag', () => {
     expect(result.embedded).toBe(true);
     expect(result.ragMetadata).toBeUndefined();
     expect(mockedAxios.get).not.toHaveBeenCalled();
+  });
+
+  it('imports a paired OCR document matched by content sha256', async () => {
+    const dir = makeTmpDir();
+    const pdfPath = writeFile(dir, 'pair.pdf', 'paired bytes');
+    const sha256 = shaOf(pdfPath);
+    const pairsDir = makeTmpDir();
+    process.env.LIBRECHAT_OCR_PAIRS_DIR = pairsDir;
+    process.env.LIBRECHAT_RAG_FIXTURE_FILE = path.join(dir, 'missing-fixture.json');
+    fs.writeFileSync(
+      path.join(pairsDir, `${sha256}.json`),
+      JSON.stringify({
+        title: '配对文档',
+        pages: [
+          { pageIndex: 0, markdown: '# 甲章\n\n甲章正文。' },
+          { pageIndex: 1, printedPageLabel: '第 2 页', markdown: '## 乙节\n\n乙节正文。' },
+        ],
+      }),
+      'utf-8',
+    );
+
+    const texts = ['# 甲章\n\n甲章正文。', '## 乙节\n\n乙节正文。'];
+    const records = texts.map((text) => ({
+      page_content: text,
+      metadata: { digest: digestChunkText(text) },
+    }));
+    mockedAxios.post.mockResolvedValue({ data: { status: true, known_type: true } });
+    mockedAxios.get.mockResolvedValueOnce({ data: records });
+
+    const result = await embedFileForRag({
+      req: makeReq(),
+      file: makeFile(pdfPath),
+      file_id: 'pair-1',
+    });
+
+    expect(result.ragMetadata?.parser).toBe('ocr-pair');
+    expect(result.ragMetadata?.mode).toBe('ocr');
+    expect(result.ragMetadata?.label).toBe('配对 OCR 导入');
+    expect(result.ragMetadata?.documentId).toBe(`pair:${sha256.slice(0, 16)}`);
+    expect(result.ragMetadata?.title).toBe('配对文档');
+    expect(result.ragMetadata?.pageCount).toBe(2);
+    expect(result.ragMetadata?.sourceSha256).toBe(sha256);
+    expect(result.ragMetadata?.embeddingModel).toBe('bge-m3');
+    expect(result.ragMetadata?.indexVersion).toBe('bge-m3@1500/190');
+    expect(result.ragMetadata?.rawMarkdown).toBe(texts.join('\n\n'));
+    const refs = result.ragMetadata?.chunks ?? [];
+    expect(refs.map((ref) => ref.pageIndices)).toEqual([[0], [1]]);
+    expect(refs.map((ref) => ref.sectionPath)).toEqual(['甲章', '甲章 > 乙节']);
+    expect(mockedAxios.post).toHaveBeenCalledTimes(2);
+    expect(mockGetDocument).not.toHaveBeenCalled();
+  });
+
+  it('degrades a whole-document pair to document-level citations', async () => {
+    const dir = makeTmpDir();
+    const pdfPath = writeFile(dir, 'pair-level.pdf', 'document-level bytes');
+    const sha256 = shaOf(pdfPath);
+    const pairsDir = makeTmpDir();
+    process.env.LIBRECHAT_OCR_PAIRS_DIR = pairsDir;
+    process.env.LIBRECHAT_RAG_FIXTURE_FILE = path.join(dir, 'missing-fixture.json');
+    const markdown = '# 汇总\n\n全文正文。';
+    fs.writeFileSync(
+      path.join(pairsDir, `${sha256}.json`),
+      JSON.stringify({ title: '全文档', markdown }),
+      'utf-8',
+    );
+
+    const records = [{ page_content: markdown, metadata: { digest: digestChunkText(markdown) } }];
+    mockedAxios.post.mockResolvedValue({ data: { status: true, known_type: true } });
+    mockedAxios.get.mockResolvedValueOnce({ data: records });
+
+    const result = await embedFileForRag({
+      req: makeReq(),
+      file: makeFile(pdfPath),
+      file_id: 'pair-2',
+    });
+
+    expect(result.ragMetadata?.parser).toBe('ocr-pair');
+    expect(result.ragMetadata?.label).toBe('配对 OCR 导入（文档级引用）');
+    expect(result.ragMetadata?.pageCount).toBeUndefined();
+    const refs = result.ragMetadata?.chunks ?? [];
+    expect(refs.map((ref) => ref.pageIndices)).toEqual([[]]);
+    expect(refs[0]?.sectionPath).toBe('汇总');
+  });
+
+  it('routes text-layer PDFs through pdfjs with page indices and section paths', async () => {
+    const dir = makeTmpDir();
+    const pdfPath = writeFile(dir, 'native-text.pdf', 'real bytes — pdfjs is mocked');
+    const sha256 = shaOf(pdfPath);
+    process.env.LIBRECHAT_RAG_FIXTURE_FILE = path.join(dir, 'missing-fixture.json');
+    process.env.LIBRECHAT_OCR_PAIRS_DIR = makeTmpDir();
+    servePdfItems(DEMO_PDF_ITEMS);
+
+    // The readback records mirror what rag_api stores: verbatim page_content
+    // and an md5 digest per embedded chunk.
+    const expectedDoc: NormalizedOcrDocument = {
+      documentId: `pdf:${sha256.slice(0, 16)}`,
+      title: 'native-text.pdf',
+      sourceSha256: sha256,
+      processingMode: 'ocr',
+      documentLevel: false,
+      pages: (markdownPagesFromItems(DEMO_PDF_ITEMS) ?? []).map((page) => ({
+        ...page,
+        printedPageLabel: String(page.pageIndex + 1),
+      })),
+    };
+    const chunks = prepareOcrChunks(expectedDoc);
+    const records = chunks.map((chunk) => ({
+      page_content: chunk.text,
+      metadata: { digest: digestChunkText(chunk.text) },
+    }));
+    mockedAxios.post.mockResolvedValue({ data: { status: true, known_type: true } });
+    mockedAxios.get.mockResolvedValueOnce({ data: records });
+
+    const result = await embedFileForRag({
+      req: makeReq(),
+      file: makeFile(pdfPath),
+      file_id: 'pdf-1',
+    });
+
+    expect(result.ragMetadata?.parser).toBe('pdfjs');
+    expect(result.ragMetadata?.mode).toBe('ocr');
+    expect(result.ragMetadata?.label).toBe('PDF 文本提取');
+    expect(result.ragMetadata?.documentId).toBe(`pdf:${sha256.slice(0, 16)}`);
+    expect(result.ragMetadata?.sourceSha256).toBe(sha256);
+    expect(result.ragMetadata?.pageCount).toBe(3);
+    expect(result.ragMetadata?.embeddingModel).toBe('bge-m3');
+    expect(result.ragMetadata?.indexVersion).toBe('bge-m3@1500/190');
+    expect(result.ragMetadata?.rawMarkdown).toContain('# 主标题');
+
+    const refs = result.ragMetadata?.chunks ?? [];
+    expect(refs).toHaveLength(chunks.length);
+    expect(refs.map((ref) => ref.pageIndices)).toEqual([[0], [0], [0], [1], [1], [2]]);
+    // Section trails: heading-bearing chunks start sections; later chunks inherit.
+    expect(refs.map((ref) => ref.sectionPath)).toEqual([
+      undefined,
+      '主标题',
+      '主标题 > 第一章 概况',
+      '主标题 > 第一章 概况',
+      '主标题 > 第二章 规则',
+      '主标题 > 第二章 规则',
+    ]);
+    expect(refs.every((ref) => typeof ref.chunkId === 'string')).toBe(true);
+    expect(refs.every((ref) => (ref.charCount ?? 0) > 0)).toBe(true);
+
+    // One /embed call per prepared chunk; markdown headings ride along verbatim.
+    expect(mockedAxios.post).toHaveBeenCalledTimes(chunks.length);
+    const bodies = mockedAxios.post.mock.calls.map((call) =>
+      (call[1] as FormData).getBuffer().toString('utf8'),
+    );
+    expect(bodies.some((body) => body.includes('## 第二章 规则'))).toBe(true);
+    // The file stream itself is never posted on the normalized path.
+    expect(bodies.every((body) => !body.includes('real bytes — pdfjs is mocked'))).toBe(true);
+  });
+
+  it('falls through to the raw path when pdfjs finds no text layer', async () => {
+    const dir = makeTmpDir();
+    const pdfPath = writeFile(dir, 'scanned.pdf', 'scanned bytes');
+    process.env.LIBRECHAT_RAG_FIXTURE_FILE = path.join(dir, 'missing-fixture.json');
+    process.env.LIBRECHAT_OCR_PAIRS_DIR = makeTmpDir();
+    servePdfItems([[], []]);
+
+    mockedAxios.post.mockResolvedValueOnce({ data: { status: true, known_type: true } });
+    mockedAxios.get.mockResolvedValueOnce({
+      data: [{ page_content: '  ', metadata: { digest: 'e0', page: 0 } }],
+    });
+    mockedAxios.delete.mockResolvedValueOnce({ data: {} });
+
+    await expect(
+      embedFileForRag({ req: makeReq(), file: makeFile(pdfPath), file_id: 'pdf-2' }),
+    ).rejects.toThrow('暂不支持');
+    expect(mockedAxios.delete).toHaveBeenCalledWith(
+      'http://rag.test/documents',
+      expect.objectContaining({ data: ['pdf-2'] }),
+    );
+  });
+});
+
+describe('markdownPagesFromItems', () => {
+  it('marks short large-scale lines as headings and splits paragraph gaps', () => {
+    const pages = markdownPagesFromItems(DEMO_PDF_ITEMS);
+    expect(pages).not.toBeNull();
+    expect(pages).toHaveLength(3);
+    expect(pages?.[0]?.markdown).toContain('# 主标题');
+    expect(pages?.[0]?.markdown).toContain('## 第一章 概况');
+    expect(pages?.[0]?.markdown).toContain(
+      '主标题下正文第一行。\n主标题下正文第二行。\n主标题下正文第三行。',
+    );
+    expect(pages?.[0]?.markdown).toContain('虚构页眉\n\n# 主标题');
+    expect(pages?.[1]?.markdown).toContain('## 第二章 规则');
+  });
+
+  it('returns null when items carry no text (scanned document)', () => {
+    expect(markdownPagesFromItems([[], []])).toBeNull();
+    expect(markdownPagesFromItems([[textItem('   ', 10, 800)]])).toBeNull();
+  });
+});
+
+describe('extractPdfPages', () => {
+  it('builds per-page markdown through the pdfjs boundary', async () => {
+    const dir = makeTmpDir();
+    const pdfPath = writeFile(dir, 'demo.pdf', 'whatever');
+    servePdfItems(DEMO_PDF_ITEMS);
+    const pages = await extractPdfPages(pdfPath);
+    expect(pages).toHaveLength(3);
+    expect(pages?.[0]?.pageIndex).toBe(0);
+    expect(pages?.[0]?.markdown).toContain('# 主标题');
+    expect(mockGetDocument).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns null when the document has no text items', async () => {
+    const dir = makeTmpDir();
+    const pdfPath = writeFile(dir, 'scan.pdf', 'whatever');
+    servePdfItems([[], []]);
+    await expect(extractPdfPages(pdfPath)).resolves.toBeNull();
   });
 });
