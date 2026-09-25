@@ -1,9 +1,6 @@
-const fs = require('fs');
 const axios = require('axios');
-const FormData = require('form-data');
 const { logger } = require('@librechat/data-schemas');
-const { FileSources } = require('librechat-data-provider');
-const { logAxiosError, generateShortLivedToken } = require('@librechat/api');
+const { logAxiosError, generateShortLivedToken, embedFileForRag } = require('@librechat/api');
 
 /**
  * Deletes a file from the vector database. This function takes a file object, constructs the full path, and
@@ -70,51 +67,8 @@ async function uploadVectors({ req, file, file_id, entity_id, storageMetadata })
   }
 
   try {
-    const jwtToken = generateShortLivedToken(req.user.id);
-    const formData = new FormData();
-    formData.append('file_id', file_id);
-    formData.append('file', fs.createReadStream(file.path));
-    if (entity_id != null && entity_id) {
-      formData.append('entity_id', entity_id);
-    }
-
-    // Include storage metadata for RAG API to store with embeddings
-    if (storageMetadata) {
-      formData.append('storage_metadata', JSON.stringify(storageMetadata));
-    }
-
-    const formHeaders = formData.getHeaders();
-
-    const response = await axios.post(`${process.env.RAG_API_URL}/embed`, formData, {
-      headers: {
-        Authorization: `Bearer ${jwtToken}`,
-        accept: 'application/json',
-        ...formHeaders,
-      },
-    });
-
-    const responseData = response.data;
-    logger.debug('Response from embedding file', responseData);
-
-    if (responseData.known_type === false) {
-      throw new Error(`File embedding failed. The filetype ${file.mimetype} is not supported`);
-    }
-
-    if (!responseData.status) {
-      throw new Error('File embedding failed.');
-    }
-
-    return {
-      bytes: file.size,
-      filename: file.originalname,
-      filepath: FileSources.vectordb,
-      embedded: Boolean(responseData.known_type),
-    };
+    return await embedFileForRag({ req, file, file_id, entity_id, storageMetadata });
   } catch (error) {
-    logAxiosError({
-      error,
-      message: 'Error uploading vectors',
-    });
     throw new Error(error.message || 'An error occurred during file upload.');
   }
 }

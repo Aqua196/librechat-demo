@@ -1,6 +1,23 @@
 import { Document, Types } from 'mongoose';
 import type { CodeEnvRef } from 'librechat-data-provider';
 
+/** One embedded chunk's link back to source pages (0-based indices). */
+export interface RagChunkRef {
+  digest: string;
+  pageIndices: number[];
+}
+
+/** How a file's embedded text was produced, plus the digest → page map. */
+export interface RagFileMetadata {
+  mode: 'fixture' | 'text-extract' | 'ocr';
+  label: string;
+  documentId?: string;
+  title?: string;
+  sourceSha256?: string;
+  pageCount?: number;
+  chunks?: RagChunkRef[];
+}
+
 export interface IMongoFile extends Omit<Document, 'model'> {
   user: Types.ObjectId;
   conversationId?: string;
@@ -70,6 +87,13 @@ export interface IMongoFile extends Omit<Document, 'model'> {
      * derive the sessionKey explicitly.
      */
     codeEnvRef?: CodeEnvRef;
+    /**
+     * RAG ingest provenance written by the vector-embedding path: how
+     * the embedded text was produced and the chunk digest → 0-based
+     * page-index map used to enrich file_search citations. Absent on
+     * files embedded before this field existed or embedded as non-PDF.
+     */
+    rag?: RagFileMetadata;
   };
   expiresAt?: Date;
   expiredAt?: Date | null;

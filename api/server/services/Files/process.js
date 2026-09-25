@@ -892,8 +892,9 @@ const processAgentFileUpload = async ({ req, res, metadata }) => {
       entity_id,
     });
 
-    // Vector status will be stored at root level, no need for metadata
-    fileInfoMetadata = {};
+    // Vector status stays at root level; ingest provenance (processing mode +
+    // chunk digest -> page map for citations) is stored under metadata.rag.
+    fileInfoMetadata = embeddingResult?.ragMetadata ? { rag: embeddingResult.ragMetadata } : {};
   } else {
     // Standard single storage for non-RAG files
     const { handleFileUpload } = getStrategyFunctions(source);

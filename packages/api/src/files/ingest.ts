@@ -1,0 +1,389 @@
+import fs from 'fs';
+import axios from 'axios';
+import FormData from 'form-data';
+import { logger } from '@librechat/data-schemas';
+import { FileSources } from 'librechat-data-provider';
+import { logAxiosError } from '~/utils/axios';
+import { generateShortLivedToken } from '~/crypto/jwt';
+import { prepareOcrChunks, buildEmbedText, alignTextToPageIndices } from './chunks';
+import { fixtureOcrSource, computeFileSha256 } from './fixture';
+import type { NormalizedOcrDocument } from './fixture';
+import type { ServerRequest } from '~/types/http';
+
+/** Processing modes recorded on `file.metadata.rag`. */
+export const RagModes = {
+  fixture: 'fixture',
+  textExtract: 'text-extract',
+  ocr: 'ocr',
+} as const;
+export type RagMode = (typeof RagModes)[keyof typeof RagModes];
+
+const MODE_LABELS: Record<RagMode, string> = {
+  [RagModes.fixture]: '示例 OCR 输出',
+  [RagModes.textExtract]: 'PDF 文本提取',
+  [RagModes.ocr]: 'OCR 文本提取',
+};
+
+const SCANNED_PDF_ERROR =
+  '暂不支持：该 PDF 没有可提取的文本层（扫描件需要接入真实 OCR）。' +
+  'This PDF has no extractable text; a real OCR provider is not connected.';
+
+export interface RagChunkRef {
+  /** MD5 digest of the chunk's page_content, matching rag_api's `metadata.digest`. */
+  digest: string;
+  /** 0-based page indices the chunk's text overlaps; empty when unknown. */
+  pageIndices: number[];
+}
+
+export interface RagFileMetadata {
+  mode: RagMode;
+  label: string;
+  documentId?: string;
+  title?: string;
+  sourceSha256?: string;
+  pageCount?: number;
+  chunks: RagChunkRef[];
+}
+
+export interface EmbedFileForRagResult {
+  bytes: number;
+  filename: string;
+  filepath: string;
+  embedded: boolean;
+  ragMetadata?: RagFileMetadata;
+}
+
+interface EmbeddableFile {
+  path: string;
+  originalname: string;
+  size: number;
+  mimetype?: string;
+}
+
+interface EmbedFileForRagParams {
+  req: ServerRequest;
+  file: EmbeddableFile;
+  file_id: string;
+  entity_id?: string;
+  storageMetadata?: Record<string, string>;
+}
+
+interface RagDocumentRecord {
+  page_content: string;
+  metadata: {
+    digest?: string;
+    page?: number;
+  };
+}
+
+const ragApiUrl = (): string => {
+  const url = process.env.RAG_API_URL;
+  if (!url) {
+    throw new Error('RAG_API_URL not defined');
+  }
+  return url;
+};
+
+const embedMultipart = async ({
+  jwtToken,
+  fileId,
+  entityId,
+  storageMetadata,
+  payload,
+}: {
+  jwtToken: string;
+  fileId: string;
+  entityId?: string;
+  storageMetadata?: Record<string, string>;
+  payload:
+    | { kind: 'stream'; stream: fs.ReadStream }
+    | { kind: 'buffer'; buffer: Buffer; filename: string; contentType: string };
+}): Promise<{ status?: boolean; known_type?: boolean }> => {
+  const formData = new FormData();
+  formData.append('file_id', fileId);
+  if (payload.kind === 'stream') {
+    formData.append('file', payload.stream);
+  } else {
+    formData.append('file', payload.buffer, {
+      filename: payload.filename,
+      contentType: payload.contentType,
+    });
+  }
+  if (entityId != null && entityId !== '') {
+    formData.append('entity_id', entityId);
+  }
+  if (storageMetadata != null) {
+    formData.append('storage_metadata', JSON.stringify(storageMetadata));
+  }
+
+  const response = await axios.post(`${ragApiUrl()}/embed`, formData, {
+    headers: {
+      Authorization: `Bearer ${jwtToken}`,
+      accept: 'application/json',
+      ...formData.getHeaders(),
+    },
+  });
+  return response.data as { status?: boolean; known_type?: boolean };
+};
+
+const assertEmbedded = (data: { status?: boolean; known_type?: boolean }, mimetype?: string) => {
+  if (data.known_type === false) {
+    throw new Error(`File embedding failed. The filetype ${mimetype} is not supported`);
+  }
+  if (!data.status) {
+    throw new Error('File embedding failed.');
+  }
+};
+
+/**
+ * Reads back the stored chunks for a `file_id` from rag_api
+ * (`GET /documents?ids=...`). Used both to attach page indices to each
+ * embedded chunk (by digest) and to detect "embedded but empty" scanned
+ * PDFs, which rag_api happily stores as zero-content chunks.
+ */
+const readbackDocuments = async ({
+  jwtToken,
+  fileId,
+}: {
+  jwtToken: string;
+  fileId: string;
+}): Promise<RagDocumentRecord[]> => {
+  const response = await axios.get(`${ragApiUrl()}/documents`, {
+    params: { ids: fileId },
+    headers: {
+      Authorization: `Bearer ${jwtToken}`,
+      accept: 'application/json',
+    },
+  });
+  const data: unknown = response.data;
+  if (!Array.isArray(data)) {
+    return [];
+  }
+  return data as RagDocumentRecord[];
+};
+
+const deleteEmbeddedFile = async (jwtToken: string, fileId: string): Promise<void> => {
+  try {
+    await axios.delete(`${ragApiUrl()}/documents`, {
+      headers: {
+        Authorization: `Bearer ${jwtToken}`,
+        'Content-Type': 'application/json',
+        accept: 'application/json',
+      },
+      data: [fileId],
+    });
+  } catch (error) {
+    logAxiosError({ error, message: 'Error rolling back empty embedding' });
+  }
+};
+
+const isPdfFile = (file: EmbeddableFile): boolean =>
+  file.mimetype === 'application/pdf' || /\.pdf$/i.test(file.originalname);
+
+const isOcrCandidate = (file: EmbeddableFile): boolean =>
+  isPdfFile(file) || /^image\//i.test(file.mimetype ?? '');
+
+const resolveOcrDocument = async (file: EmbeddableFile): Promise<NormalizedOcrDocument | null> => {
+  if (!isOcrCandidate(file)) {
+    return null;
+  }
+  const context = {
+    filePath: file.path,
+    fileName: file.originalname,
+    mimeType: file.mimetype,
+  };
+  const fixtureDoc = await fixtureOcrSource.match(context);
+  if (fixtureDoc != null) {
+    return fixtureDoc;
+  }
+  /**
+   * Real OCR insertion point: when a customer OCR provider is wired in, add
+   * an `OcrDocumentSource` here (e.g. keyed by file type/storage location)
+   * that returns the same `NormalizedOcrDocument` contract. Do not map
+   * arbitrary files onto the demo fixture — `fixtureOcrSource` only matches
+   * by SHA-256 of the exact demo PDF.
+   */
+  return null;
+};
+
+const embedFixtureDocument = async ({
+  jwtToken,
+  doc,
+  fileId,
+  entityId,
+}: {
+  jwtToken: string;
+  doc: NormalizedOcrDocument;
+  fileId: string;
+  entityId?: string;
+}): Promise<RagFileMetadata> => {
+  const chunks = prepareOcrChunks(doc);
+  const { text, spans } = buildEmbedText(chunks);
+
+  const data = await embedMultipart({
+    jwtToken,
+    fileId,
+    entityId,
+    payload: {
+      kind: 'buffer',
+      buffer: Buffer.from(text, 'utf8'),
+      filename: `${fileId}.txt`,
+      contentType: 'text/plain; charset=utf-8',
+    },
+  });
+  assertEmbedded(data);
+
+  const records = await readbackDocuments({ jwtToken, fileId });
+  const chunkRefs: RagChunkRef[] = [];
+  let unaligned = 0;
+  for (const record of records) {
+    const digest = record.metadata?.digest;
+    if (typeof digest !== 'string' || digest.length === 0) {
+      continue;
+    }
+    const pageIndices = alignTextToPageIndices(record.page_content, text, spans);
+    if (pageIndices.length === 0) {
+      unaligned++;
+    }
+    chunkRefs.push({ digest, pageIndices });
+  }
+  if (unaligned > 0) {
+    logger.warn(
+      `[embedFileForRag] ${unaligned}/${records.length} embedded chunks did not align to fixture pages`,
+    );
+  }
+
+  return {
+    mode: RagModes.fixture,
+    label: MODE_LABELS[RagModes.fixture],
+    documentId: doc.documentId,
+    title: doc.title,
+    sourceSha256: doc.sourceSha256,
+    pageCount: doc.pages.length,
+    chunks: chunkRefs,
+  };
+};
+
+const embedNativeDocument = async ({
+  jwtToken,
+  file,
+  fileId,
+  entityId,
+  storageMetadata,
+}: {
+  jwtToken: string;
+  file: EmbeddableFile;
+  fileId: string;
+  entityId?: string;
+  storageMetadata?: Record<string, string>;
+}): Promise<RagFileMetadata | undefined> => {
+  const data = await embedMultipart({
+    jwtToken,
+    fileId,
+    entityId,
+    storageMetadata,
+    payload: { kind: 'stream', stream: fs.createReadStream(file.path) },
+  });
+  assertEmbedded(data, file.mimetype);
+
+  if (!isPdfFile(file)) {
+    return undefined;
+  }
+
+  const records = await readbackDocuments({ jwtToken, fileId });
+  const totalChars = records.reduce(
+    (sum, record) => sum + (record.page_content ?? '').trim().length,
+    0,
+  );
+  if (records.length === 0 || totalChars === 0) {
+    await deleteEmbeddedFile(jwtToken, fileId);
+    throw new Error(SCANNED_PDF_ERROR);
+  }
+
+  const chunkRefs: RagChunkRef[] = [];
+  let maxPage = -1;
+  for (const record of records) {
+    const digest = record.metadata?.digest;
+    if (typeof digest !== 'string' || digest.length === 0) {
+      continue;
+    }
+    const page = record.metadata?.page;
+    const pageIndices = typeof page === 'number' ? [page] : [];
+    maxPage = Math.max(maxPage, ...pageIndices);
+    chunkRefs.push({ digest, pageIndices });
+  }
+
+  return {
+    mode: RagModes.textExtract,
+    label: MODE_LABELS[RagModes.textExtract],
+    pageCount: maxPage + 1 > 0 ? maxPage + 1 : undefined,
+    chunks: chunkRefs,
+  };
+};
+
+/**
+ * Embeds an uploaded file into rag_api and returns the upload result plus
+ * the `metadata.rag` payload to persist on the file record.
+ *
+ * Two entry paths:
+ *  - fixture path: when the upload's SHA-256 matches the demo fixture, the
+ *    fixture's per-page markdown is embedded instead of the raw PDF so
+ *    every chunk carries a real 0-based page index (verified via
+ *    `GET /documents` readback aligned to the embedded text).
+ *  - native path: the raw file goes to `/embed`; for PDFs the stored chunks
+ *    are read back so native `metadata.page` is preserved per chunk, and a
+ *    PDF with no text layer fails loudly instead of silently embedding
+ *    nothing.
+ *
+ * Ownership inside rag_api is always server-derived (JWT subject, or
+ * `entity_id` when shared with an agent); no owner is taken from the client.
+ */
+export const embedFileForRag = async ({
+  req,
+  file,
+  file_id,
+  entity_id,
+  storageMetadata,
+}: EmbedFileForRagParams): Promise<EmbedFileForRagResult> => {
+  if (!req.user?.id) {
+    throw new Error('User ID required for file embedding');
+  }
+  const jwtToken = generateShortLivedToken(req.user.id);
+
+  try {
+    const ocrDocument = await resolveOcrDocument(file);
+    let ragMetadata: RagFileMetadata | undefined;
+    if (ocrDocument != null) {
+      ragMetadata = await embedFixtureDocument({
+        jwtToken,
+        doc: ocrDocument,
+        fileId: file_id,
+        entityId: entity_id,
+      });
+    } else {
+      ragMetadata = await embedNativeDocument({
+        jwtToken,
+        file,
+        fileId: file_id,
+        entityId: entity_id,
+        storageMetadata,
+      });
+    }
+
+    return {
+      bytes: file.size,
+      filename: file.originalname,
+      filepath: FileSources.vectordb,
+      embedded: true,
+      ragMetadata,
+    };
+  } catch (error) {
+    logAxiosError({ error, message: 'Error uploading vectors' });
+    throw error instanceof Error ? error : new Error('An error occurred during file upload.');
+  }
+};
+
+/**
+ * Exposed for the demo runbook: sha256 helper for `demo/assets` files.
+ */
+export { computeFileSha256 };

@@ -255,6 +255,15 @@ export default function FilePreviewDialog({
     () => (pages && pageRelevance ? sortPagesByRelevance(pages, pageRelevance) : pages),
     [pages, pageRelevance],
   );
+  /**
+   * `pages` are 1-based display pages; the highest-relevance page anchors the
+   * PDF viewer via the `#page=N` fragment. Degradation note: `#page=` support
+   * is viewer-dependent (PDF.js honors it; some native viewers ignore it and
+   * open at page 1).
+   */
+  const pdfAnchorPage = sortedPages && sortedPages.length > 0 ? sortedPages[0] : null;
+  const pdfBlobUrl =
+    fileBlobUrl && pdfAnchorPage ? `${fileBlobUrl}#page=${pdfAnchorPage}` : fileBlobUrl;
 
   const metaParts: string[] = [displayType];
   if (relevance != null && relevance > 0) {
@@ -308,9 +317,9 @@ export default function FilePreviewDialog({
               </span>
             </div>
           )}
-          {fileBlobUrl && (
+          {pdfBlobUrl && (
             <iframe
-              src={fileBlobUrl}
+              src={pdfBlobUrl}
               title={`${localize('com_ui_preview')}: ${fileName}`}
               className="h-[70vh] w-full rounded-lg border border-border-light"
             />
