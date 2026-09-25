@@ -79,6 +79,43 @@ function extractFileSources(attachments?: TAttachment[]): FileSource[] {
   return Array.from(deduped.values()).sort((a, b) => b.relevance - a.relevance);
 }
 
+function extractRawFileSources(attachments?: TAttachment[]): FileSource[] {
+  if (!attachments) {
+    return [];
+  }
+
+  const sources: FileSource[] = [];
+
+  for (const att of attachments) {
+    if (att.type !== Tools.file_search || !att[Tools.file_search]) {
+      continue;
+    }
+
+    const raw = att[Tools.file_search] as { sources?: FileSource[] };
+    for (const source of raw.sources ?? []) {
+      if (!source.fileId) {
+        continue;
+      }
+      const meta = source.metadata as Record<string, unknown> | undefined;
+      sources.push({
+        fileId: source.fileId,
+        fileName: source.fileName,
+        relevance: source.relevance || 0,
+        content: source.content || '',
+        pages: source.pages || [],
+        pageRelevance: source.pageRelevance || {},
+        fileType: (meta?.fileType as string) || undefined,
+        fileBytes: (meta?.fileBytes as number) || undefined,
+        processingMode: (meta?.processingMode as string) || undefined,
+        processingLabel: (meta?.processingLabel as string) || undefined,
+        metadata: meta,
+      });
+    }
+  }
+
+  return sources;
+}
+
 interface ParsedResult {
   filename: string;
   relevance: number;
@@ -105,6 +142,8 @@ interface FileMatch {
   fileBytes?: number;
   processingMode?: string;
   processingLabel?: string;
+  pages?: number[];
+  pageRelevance?: Record<number, number>;
 }
 
 function normalizeFilename(filename: string): string {
@@ -150,6 +189,8 @@ function buildFileLookup(
       fileBytes: source.fileBytes,
       processingMode: source.processingMode,
       processingLabel: source.processingLabel,
+      pages: source.pages,
+      pageRelevance: source.pageRelevance,
     });
   }
 
@@ -176,6 +217,7 @@ function buildFileLookup(
 
 function mergeRetrievalResults(
   fileSources: FileSource[],
+  rawSources: FileSource[],
   parsedResults: ParsedResult[],
   files?: TFile[],
 ): DisplayResult[] {
@@ -195,9 +237,15 @@ function mergeRetrievalResults(
   }
 
   const fileLookup = buildFileLookup(fileSources, files);
+  const chunkLookup = new Map<string, FileSource>();
+  for (const source of rawSources) {
+    const key = `${normalizeFilename(source.fileName)}|${source.content.trim()}`;
+    chunkLookup.set(key, source);
+  }
 
   return parsedResults.map((result) => {
     const key = normalizeFilename(result.filename);
+    const chunkMatch = chunkLookup.get(`${key}|${result.content}`);
     const match = fileLookup.get(key) ?? undefined;
 
     return {
@@ -209,6 +257,8 @@ function mergeRetrievalResults(
       fileBytes: match?.fileBytes,
       processingMode: match?.processingMode,
       processingLabel: match?.processingLabel,
+      pages: chunkMatch?.pages ?? match?.pages,
+      pageRelevance: chunkMatch?.pageRelevance ?? match?.pageRelevance,
     };
   });
 }
@@ -366,6 +416,7 @@ export default function RetrievalCall({
   const { style: expandStyle, ref: expandRef } = useExpandCollapse(showOutput);
 
   const fileSources = useMemo(() => extractFileSources(attachments), [attachments]);
+  const rawSources = useMemo(() => extractRawFileSources(attachments), [attachments]);
   const parsedResults = useMemo(
     () => (hasOutput && output ? parseRetrievalOutput(output) : []),
     [hasOutput, output],
@@ -379,8 +430,8 @@ export default function RetrievalCall({
     select: (files) => files.filter((f) => fileIds.has(f.file_id)),
   });
   const displayResults = useMemo(
-    () => mergeRetrievalResults(fileSources, parsedResults, availableFiles),
-    [availableFiles, fileSources, parsedResults],
+    () => mergeRetrievalResults(fileSources, rawSources, parsedResults, availableFiles),
+    [availableFiles, fileSources, rawSources, parsedResults],
   );
 
   const hasResults = displayResults.length > 0;
