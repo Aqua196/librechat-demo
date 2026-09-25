@@ -11,7 +11,7 @@ import { filterModels, shouldRenderEndpointOption } from '../utils';
 import { useModelSelectorContext } from '../ModelSelectorContext';
 import { renderEndpointModels } from './EndpointModelItem';
 import { ModelSpecItem } from './ModelSpecItem';
-import { useLocalize } from '~/hooks';
+import { useLocalize, useUserKey } from '~/hooks';
 import { cn } from '~/utils';
 
 interface EndpointItemProps {
@@ -165,6 +165,9 @@ export function EndpointItem({ endpoint, endpointIndex }: EndpointItemProps) {
     () => endpointRequiresUserKey(endpoint.value),
     [endpointRequiresUserKey, endpoint.value],
   );
+  const { getExpiry } = useUserKey(endpoint.value);
+  const requiresKey = isUserProvided === true && !getExpiry();
+  const hasModels = endpoint.hasModels === true && !requiresKey;
 
   const isAssistantsNotLoaded =
     isAssistantsEndpoint(endpoint.value) && endpoint.models === undefined;
@@ -186,7 +189,7 @@ export function EndpointItem({ endpoint, endpointIndex }: EndpointItemProps) {
     return null;
   }
 
-  if (endpoint.hasModels) {
+  if (hasModels) {
     const placeholder =
       isAgentsEndpoint(endpoint.value) || isAssistantsEndpoint(endpoint.value)
         ? localize('com_endpoint_search_var', { 0: endpoint.label })
@@ -225,7 +228,13 @@ export function EndpointItem({ endpoint, endpointIndex }: EndpointItemProps) {
       <MenuItem
         id={`endpoint-${endpoint.value}-menu`}
         key={`endpoint-${endpoint.value}-item`}
-        onClick={() => handleSelectEndpoint(endpoint)}
+        onClick={(e: React.MouseEvent) => {
+          if (requiresKey) {
+            handleOpenKeyDialog(endpoint.value as EModelEndpoint, e);
+          } else {
+            handleSelectEndpoint(endpoint);
+          }
+        }}
         aria-selected={isEndpointSelected || undefined}
         className="group flex w-full cursor-pointer items-center justify-between gap-1.5 py-2 text-sm"
       >

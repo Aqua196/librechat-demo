@@ -11,7 +11,7 @@ import {
 import { ModelSelectorProvider, useModelSelectorContext } from './ModelSelectorContext';
 import { useShortcutAriaKey, useShortcutHint } from '~/hooks/useKeyboardShortcuts';
 import { ModelSelectorChatProvider } from './ModelSelectorChatContext';
-import { getSelectedIcon, getDisplayValue } from './utils';
+import { getDisplayValue } from './utils';
 import { CustomMenu as Menu } from './CustomMenu';
 import DialogManager from './DialogManager';
 import { useLocalize } from '~/hooks';
@@ -42,16 +42,6 @@ function ModelSelectorContent() {
     keyDialogEndpoint,
   } = useModelSelectorContext();
 
-  const selectedIcon = useMemo(
-    () =>
-      getSelectedIcon({
-        mappedEndpoints: mappedEndpoints ?? [],
-        selectedValues,
-        modelSpecs,
-        endpointsConfig,
-      }),
-    [mappedEndpoints, selectedValues, modelSpecs, endpointsConfig],
-  );
   const selectedDisplayValue = useMemo(
     () =>
       getDisplayValue({
@@ -72,14 +62,9 @@ function ModelSelectorContent() {
         <button
           data-testid="model-selector-button"
           aria-keyshortcuts={modelSelectorAriaKey}
-          className="my-0.5 flex h-9 w-full items-center justify-center gap-1.5 rounded-full border border-border-medium bg-transparent px-3 text-sm font-medium text-text-primary hover:bg-surface-hover"
+          className="flex h-9 w-full items-center justify-center gap-1 rounded-md border-none bg-transparent px-2 text-sm font-medium text-text-primary hover:bg-surface-hover"
           aria-label={localize('com_ui_select_model')}
         >
-          {selectedIcon && React.isValidElement(selectedIcon) && (
-            <div className="flex flex-shrink-0 items-center justify-center overflow-hidden">
-              {selectedIcon}
-            </div>
-          )}
           <span className="flex-grow truncate text-left">{selectedDisplayValue}</span>
         </button>
       }
@@ -87,7 +72,7 @@ function ModelSelectorContent() {
   );
 
   return (
-    <div className="relative flex w-fit max-w-[220px] flex-col items-center gap-2">
+    <div className="relative flex h-9 w-fit max-w-[220px] items-center">
       <Menu
         values={selectedValues}
         onValuesChange={(values: Record<string, any>) => {

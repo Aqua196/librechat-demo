@@ -46,7 +46,7 @@ export const CustomMenu = React.forwardRef<HTMLDivElement, CustomMenuProps>(func
         {...props}
         className={cn(
           !parent &&
-            'flex h-9 w-full items-center justify-center gap-1.5 rounded-full border border-border-medium px-3 text-sm font-medium text-text-primary',
+            'flex h-9 w-full items-center justify-center gap-1 rounded-md px-2 text-sm font-medium text-text-primary',
           menuStore.useState('open')
             ? 'bg-surface-hover hover:bg-surface-hover'
             : 'bg-transparent hover:bg-surface-hover',

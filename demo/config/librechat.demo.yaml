@@ -8,7 +8,7 @@ endpoints:
       baseURL: 'http://localhost:11434/v1'
       models:
         default: ['qwen2.5:3b', 'qwen3:4b']
-        fetch: false
+        fetch: true
       titleConvo: true
       titleModel: 'qwen2.5:3b'
       modelDisplayLabel: 'Ollama'
