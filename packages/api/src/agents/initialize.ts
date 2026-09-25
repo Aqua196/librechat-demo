@@ -50,6 +50,7 @@ import {
   registerFileAuthoringTools,
   isFileAuthoringToolDefinition,
 } from './tools';
+import { resolveAutonomyInstruction } from './autonomy';
 import { filterFilesByEndpointConfig } from '~/files';
 import { generateArtifactsPrompt } from '~/prompts';
 import { getProviderConfig } from '~/endpoints';
@@ -601,7 +602,7 @@ export async function initializeAgent(
     ),
   );
 
-  const { resendFiles, maxContextTokens, modelOptions } = extractLibreChatParams(
+  const { resendFiles, maxContextTokens, modelOptions, autonomyLevel } = extractLibreChatParams(
     _modelOptions as Record<string, unknown>,
   );
 
@@ -1165,6 +1166,8 @@ export async function initializeAgent(
     });
     appendAdditionalInstructions(agent, artifactsPromptResult);
   }
+
+  appendAdditionalInstructions(agent, resolveAutonomyInstruction(autonomyLevel));
 
   let skillCount = 0;
   /**
