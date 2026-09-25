@@ -1,37 +1,54 @@
-# RAG 现状事实清单（专项检查起点，2026-09-25）
+# PDF RAG 事实清单（专项检查核实版，2026-09-25）
 
-检查方式：读代码 + docker/env 配置 + 此前代理抓包，未做新假设。
+## 已真实实现（核实=代码+实机）
 
-## 真实已实现
-- 上传双写：storage（原文件）+ rag_api `/embed`（pgvector）。`api/server/services/Files/process.js` `tool_resource=file_search` 分支。
-- 文本层 PDF 真提取：rag_api 原生 loader 提取，`GET /documents` 回读得 chunk + `metadata.page`；无文本层（扫描件）回滚删除并抛 `SCANNED_PDF_ERROR`，不静默建空索引。
-- fixture OCR 适配：`fixtureOcrSource` 仅按上传文件 SHA-256 匹配 `demo/assets/fixture.json`；契约 `NormalizedOcrDocument`（docId/sha256/逐页 markdown/页索引/印刷页标）。任意文件不会被映射到样例内容。
-- 结构化分块：`prepareOcrChunks` 页内按标题/段落/表格分块（表头随行不拆、标题挂后续段落、1200 字符兜底、句界切长段），chunk 不跨页。
-- 检索真进模型：`file_search` 工具 → rag_api `/query`（k=5/文件）→ 片段按距离排序取前 10 → `File:/Relevance:/Content:` 文本进模型上下文。
-- 引用溯源：sources artifact（fileId/content/pages/pageRelevance/processingLabel）→ 来源卡片显示文件名/相关度/片段/页码/处理徽标 → 预览原文件 `#page=N`（无坐标，不伪高亮）。
-- 页码真实性：chunk digest→页索引映射存 `file.metadata.rag.chunks`（ingest 时以 embedded text 对齐计算），查询时按 digest 反查；`pageIndex=0` 显示为 1 页，无真假值丢失。
-- bge-m3 真跑：rag_api `EMBEDDINGS_PROVIDER=ollama EMBEDDINGS_MODEL=bge-m3`，文档与 query 同模型同端点（rag_api 内部统一）。
-- 权限基础：向量按 JWT subject 归属；query 带用户 JWT，rag_api 按归属过滤；删除仅 owner（`files.js` ownedFiles）；向量删失败则文件不删（crud.js）。
-- 扫描件：无文本层 → 删除已嵌向量并报错，不会静默成功。
+| 环节 | 核实方式 | 结论 |
+|---|---|---|
+| 上传→双写 | mongo `embedded:true` + rag_api 文档回读 | 真。文件记录含 `metadata.rag` 全量溯源字段 |
+| 文本 PDF 真实提取 | pdfjs-dist 服务端逐页提取（`extract.ts`），CID 字体走 cMap | 真。demo+eval 全部文本 PDF 走 `parser=pdfjs` |
+| 结构分块 | `prepareOcrChunks`：页内标题/段落/表格分块，跨页继承章节 | 真。chunk 带 `chunkId`/`sectionPath` |
+| 向量索引 | rag_api + pgvector，`EMBEDDINGS_MODEL=bge-m3`，文档/查询同模型，`indexVersion` 指纹+检索侧兼容过滤 | 真。容器在跑 |
+| 检索→模型 | **抓包证实**：服务端发往 Ollama 的 system 消息含 2 个 `<contextItem>`（跨页条款的两块）→ 答案 1,200元 正确 | 真。证据确实进模型，非只显示在卡片 |
+| 引用/页定位 | RetrievalCall 卡片（相似度%、`Pages:N`、处理徽标、sectionPath）→ FilePreviewDialog `#page=N` 实测页1/页2 均命中 | 真（仅 file_search 工具路径） |
+| 权限隔离 | C 黑盒 20 探针全过：user2 列表空/预览403/agent路由空/by-id404/convo下载404/DELETE403/未登录401/跨用户附加静默剥离 | 真。JWT 服务端派生，不可绕过 |
+| 扫描件 | doc_f（0 文本层）：无配对 → HTTP 500 显式报错+零记录；装配对后 → 正常 ocr 导入 | 真。两种结果都实测 |
+| 配对导入 | `demo/ocr-pairs/<sha256>.json`：页级（doc_f 全链通）+ 整篇降级（doc_a 文档级，pageIndices=[] 不编页码） | 真。实机上传验证 |
+| 证据约束 | 无答案问题"家属同行报销" → 如实答"文档未涉及" | 真（UI 实测） |
+| 重复内容 | B 去重：相同 digest 只留最高分；C 实测重复上传产第二条记录（设计如此，检索层消化） | 真 |
+| 失败状态 | embed 失败=上传整体失败，无"处理中"假态；向量删除失败阻断文件删除 | 真 |
 
-## 部分实现
-- 状态区分：embedding 同步阻塞上传；失败=整个上传报错（无"处理中/失败"持久状态，重试=重新上传；失败不建孤儿记录）。诚实但无显式状态机。
-- 引用 ID 校验：`\ue202turn0fileN` 锚点仅当 `fileCitations=true`（权限门控）时发给模型；服务端对锚点存在性的后端校验未核实。
-- 相邻上下文：单 chunk 直接进模型，无邻近片段补充。
+## 部分实现/限制（如实）
 
-## 模拟
-- OCR：fixture 契约级模拟（sha256 限匹配、标「示例 OCR 输出」、仅示例 PDF）。真实 OCR 接 `resolveOcrDocument` 单点。
+- **注入路径无引用**：消息附件走 `<context>` 注入（无卡片/页码）；卡片需 file_search 工具路径（UI 里 File Search 徽标开启时绑定）。
+- **模型正文编造**：qwen3:4b 曾答"第 12 页"（文档仅 2 页）。卡片元数据正确；证据约束指令已加（never invent page numbers）但不能根除——标注为残余风险。
+- **工具调用率**：qwen3:4b 不主动发 file_search 调用，qwen2.5:3b 可。小模型能力问题，非链路缺陷。
+- **自动折叠**：回答流出后卡片块自动收起，需手动展开点卡片。
+- **注入路径页信息**：`createContextHandlers` 只用 `page_content`，不透传页码（LibreChat 原生，未改）。
 
-## 缺失
-- §四.B 配对导入：无「原 PDF + 逐页 Markdown」受控导入入口。
-- chunk 元数据：无 chunkId/章节路径/embedding 索引版本/源文件哈希（native 路径）入 `metadata.rag`；未存未清洗原文。
-- 重复上传/重嵌去重、索引版本隔离：未验证，估计无。
-- 原生 PDF 路径跨页条款：rag_api 按 CHUNK_SIZE=1500/OVERLAP=190 机械切分，无页内结构分块（仅 fixture 路径有结构分块）。
-- 无答案拒答约束、证据预算管理：靠模型自觉，无显式机制。
-- 评测集：仅演示样例 + 3 问；无权限/生命周期/失败注入的系统测试。
+## 模拟（明确标注）
 
-## 待验疑点（列入 Agent C 测试）
-- 跨用户：向量归属过滤是否阻止 B 用户检索/打开 A 用户文件（file_id 猜测、citation URL、共享缓存）。
-- 重复上传同 PDF：是否产生重复 chunk/重复召回。
-- `#page=N` 首/中/末页浏览器实际定位。
-- 全文注入伪 RAG：file_search 未触发时是否仍注入全文（代码上不会——内容只在工具结果里）。
+- **OCR 本身**：未接真实 OCR。fixture（sha256 限示例PDF）与 pairedOcrSource（管理员键控导入）模拟"OCR之后的全部环节"；接入点=`resolveOcrDocument` 加第三个 `OcrDocumentSource`（`demo/docs/ocr-seam.md`）。
+
+## 发现并修复的问题（本次）
+
+1. chunks.find 重复文本对齐错乱 → ownerForRecord digest-then-claim（A）。
+2. 无配对导入入口 → pairedOcrSource + documentLevel 文档级降级（主）。
+3. 原生 PDF 无结构分块 → pdfjs 真实提取接入同一 per-chunk 管线（A）。
+4. 无章节路径 → splitMarkdownBlocks 保留标题级 + 跨页继承（A）。
+5. data-schemas 会剥离新字段 → file.rag schema 扩 parser/embeddingModel/indexVersion/rawMarkdown/chunkId/sectionPath/charCount（主）。
+6. 检索重复片段 → digest 去重留最高分（B）。
+7. 证据无预算/无邻接 → ~12k 整chunk预算 + 邻近chunk<600字并入（B）。
+8. 证据约束弱 → fileCitations 工具描述加"只按片段作答、缺证据明说、禁编条款/金额/页码"（B）。
+9. "相关度"文案易误读为置信度 → 改"片段相似度"（B）。
+10. embedding 配置变更混向量风险 → indexVersion 指纹+compatibleFiles 过滤（主）。
+
+## 评测（独立 Agent C，黑盒）
+
+- 6 合成PDF + 3 配对JSON + 35 题，`demo/eval/`（run_eval.js/run_checks.js/questions.json/results-*.json/REPORT.md）。
+- 基线：召回命中 28/28（跨页+近似文档区分全对）；权限 20 探针全绿；扫描件显式失败；p50 延迟 30.5s。
+- 复测（合并后代码）：见 `demo/eval/REPORT-final.md`。
+
+## 多 Agent 协作实况（如实记录）
+
+- 计划：A=解析分块索引 / B=检索引用 / C=独立评测 / 主=契约+合并+验收。
+- 平台实情：shared-VM 子 Agent 被会话模式拒绝（free SWE-2）；改用 separate-VM 子会话 + git bundle 交接（repo 无 remote）。A、B 独立 VM 开发并回传 format-patch（已应用合并）；C 黑盒打公网隧道出独立评测；主 Agent 负责契约、schema、合并、联调、验收。
