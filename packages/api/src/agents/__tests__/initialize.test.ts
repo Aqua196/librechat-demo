@@ -2252,9 +2252,7 @@ describe('initializeAgent — autonomyLevel instructions', () => {
 
     expect(result.additional_instructions).toContain('自主发挥偏好：主动');
     expect(result.additional_instructions).toContain('不覆盖用户明确的输出约束');
-    expect(
-      (result.additional_instructions ?? '').split('自主发挥偏好').length - 1,
-    ).toBe(1);
+    expect((result.additional_instructions ?? '').split('自主发挥偏好').length - 1).toBe(1);
   });
 
   it('preserves existing additional_instructions when appending autonomy', async () => {

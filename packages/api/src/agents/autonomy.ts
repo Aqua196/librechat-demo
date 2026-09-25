@@ -2,8 +2,7 @@ export const AUTONOMY_LEVEL_MIN = 1;
 export const AUTONOMY_LEVEL_MAX = 5;
 export const AUTONOMY_LEVEL_DEFAULT = 3;
 
-const AUTONOMY_SHARED_CONSTRAINT =
-  '不覆盖用户明确的输出约束；不授权额外工具/权限。';
+const AUTONOMY_SHARED_CONSTRAINT = '不覆盖用户明确的输出约束；不授权额外工具/权限。';
 
 const AUTONOMY_INSTRUCTIONS: Readonly<Record<number, string>> = {
   1: '严格：优先完成用户明确要求；避免主动增加新的任务和大段补充；必要澄清、纠错与约束提醒仍应保留。',

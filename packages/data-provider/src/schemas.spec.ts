@@ -569,9 +569,7 @@ describe('autonomyLevel', () => {
       expect(openAISchema.parse({ model: 'gpt-4o', autonomyLevel: 0 })).toEqual({});
       expect(openAISchema.parse({ model: 'gpt-4o', autonomyLevel: 'x' })).toEqual({});
       expect(compactAgentsSchema.parse({ agent_id: 'agent-1', autonomyLevel: 7 })).toEqual({});
-      expect(compactAgentsSchema.parse({ agent_id: 'agent-1', autonomyLevel: true })).toEqual(
-        {},
-      );
+      expect(compactAgentsSchema.parse({ agent_id: 'agent-1', autonomyLevel: true })).toEqual({});
     });
   });
 });
