@@ -152,12 +152,20 @@ const file: Schema<IMongoFile> = new Schema(
             title: { type: String },
             sourceSha256: { type: String },
             pageCount: { type: Number },
+            parser: { type: String },
+            embeddingModel: { type: String },
+            indexVersion: { type: String },
+            rawMarkdown: { type: String },
+            rawMarkdownOmitted: { type: String },
             chunks: {
               type: [
                 new Schema(
                   {
                     digest: { type: String, required: true },
                     pageIndices: { type: [Number], default: [] },
+                    chunkId: { type: String },
+                    sectionPath: { type: String },
+                    charCount: { type: Number },
                   },
                   { _id: false },
                 ),
