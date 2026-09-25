@@ -21,10 +21,20 @@ const server = http.createServer((req, res) => {
         const j = JSON.parse(body.toString());
         const picked = {};
         for (const f of FIELDS) if (f in j) picked[f] = j[f];
+        const messages = (j.messages ?? []).map((m) => ({
+          role: m.role,
+          name: m.name,
+          tool_call_id: m.tool_call_id,
+          content:
+            typeof m.content === 'string'
+              ? m.content
+              : JSON.stringify(m.content),
+        }));
         fs.appendFileSync(LOG, JSON.stringify({
           ts: Date.now(), model: j.model,
           allFields: Object.keys(j).sort(),
           picked,
+          messages,
         }) + '\n');
       } catch (e) { /* not json */ }
     }
