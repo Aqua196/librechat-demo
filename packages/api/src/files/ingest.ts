@@ -7,6 +7,7 @@ import { logAxiosError } from '~/utils/axios';
 import { generateShortLivedToken } from '~/crypto/jwt';
 import { prepareOcrChunks } from './chunks';
 import { fixtureOcrSource, computeFileSha256 } from './fixture';
+import { pairedOcrSource } from './pairs';
 import type { NormalizedOcrDocument } from './fixture';
 import type { ServerRequest } from '~/types/http';
 
@@ -33,6 +34,12 @@ export interface RagChunkRef {
   digest: string;
   /** 0-based page indices the chunk's text overlaps; empty when unknown. */
   pageIndices: number[];
+  /** Deterministic chunk id (`<documentId or fileId>:p<page>:c<index>`) when produced by our splitter. */
+  chunkId?: string;
+  /** Heading trail (`A > B > C`) of the section the chunk belongs to, when known. */
+  sectionPath?: string;
+  /** Character length of the embedded chunk text. */
+  charCount?: number;
 }
 
 export interface RagFileMetadata {
@@ -42,6 +49,15 @@ export interface RagFileMetadata {
   title?: string;
   sourceSha256?: string;
   pageCount?: number;
+  /** Which parser produced the embedded text: 'fixture' | 'ocr-pair' | 'ocr' | 'pdfjs' | 'rag-api'. */
+  parser?: string;
+  /** Embedding model configured on rag_api at ingest time, for index-version provenance. */
+  embeddingModel?: string;
+  /** Index fingerprint (`<embeddingModel>@<chunkSize>/<overlap>`) — reuse across incompatible configs is unsafe. */
+  indexVersion?: string;
+  /** Raw extracted markdown kept for debugging provenance; omitted past RAW_MARKDOWN_MAX_CHARS. */
+  rawMarkdown?: string;
+  rawMarkdownOmitted?: string;
   chunks: RagChunkRef[];
 }
 
@@ -183,7 +199,9 @@ const isPdfFile = (file: EmbeddableFile): boolean =>
 const isOcrCandidate = (file: EmbeddableFile): boolean =>
   isPdfFile(file) || /^image\//i.test(file.mimetype ?? '');
 
-const resolveOcrDocument = async (file: EmbeddableFile): Promise<NormalizedOcrDocument | null> => {
+const resolveOcrDocument = async (
+  file: EmbeddableFile,
+): Promise<{ doc: NormalizedOcrDocument; parser: string } | null> => {
   if (!isOcrCandidate(file)) {
     return null;
   }
@@ -192,9 +210,15 @@ const resolveOcrDocument = async (file: EmbeddableFile): Promise<NormalizedOcrDo
     fileName: file.originalname,
     mimeType: file.mimetype,
   };
-  const fixtureDoc = await fixtureOcrSource.match(context);
-  if (fixtureDoc != null) {
-    return fixtureDoc;
+  const sources: Array<{ source: (typeof fixtureOcrSource)['match']; parser: string }> = [
+    { source: fixtureOcrSource.match, parser: 'fixture' },
+    { source: pairedOcrSource.match, parser: 'ocr-pair' },
+  ];
+  for (const { source, parser } of sources) {
+    const doc = await source(context);
+    if (doc != null) {
+      return { doc, parser };
+    }
   }
   /**
    * Real OCR insertion point: when a customer OCR provider is wired in, add
@@ -211,11 +235,13 @@ const embedFixtureDocument = async ({
   doc,
   fileId,
   entityId,
+  parser,
 }: {
   jwtToken: string;
   doc: NormalizedOcrDocument;
   fileId: string;
   entityId?: string;
+  parser: string;
 }): Promise<RagFileMetadata> => {
   const chunks = prepareOcrChunks(doc);
 
@@ -249,11 +275,18 @@ const embedFixtureDocument = async ({
       continue;
     }
     const owner = chunks.find((chunk) => chunk.text.includes(record.page_content));
-    const pageIndices = owner != null ? [owner.pageIndex] : [];
-    if (pageIndices.length === 0) {
+    const pageIndices =
+      owner != null && doc.documentLevel !== true ? [owner.pageIndex] : [];
+    if (pageIndices.length === 0 && doc.documentLevel !== true) {
       unaligned++;
     }
-    chunkRefs.push({ digest, pageIndices });
+    chunkRefs.push({
+      digest,
+      pageIndices,
+      chunkId: owner?.chunkId,
+      sectionPath: owner?.sectionPath,
+      charCount: record.page_content?.length,
+    });
   }
   if (unaligned > 0) {
     logger.warn(
@@ -261,13 +294,20 @@ const embedFixtureDocument = async ({
     );
   }
 
+  const label =
+    parser === 'fixture'
+      ? MODE_LABELS[RagModes.fixture]
+      : doc.documentLevel === true
+        ? '配对 OCR 导入（文档级引用）'
+        : '配对 OCR 导入';
   return {
-    mode: RagModes.fixture,
-    label: MODE_LABELS[RagModes.fixture],
+    mode: doc.processingMode === 'fixture' ? RagModes.fixture : RagModes.ocr,
+    label,
     documentId: doc.documentId,
     title: doc.title,
     sourceSha256: doc.sourceSha256,
-    pageCount: doc.pages.length,
+    pageCount: doc.documentLevel === true ? undefined : doc.pages.length,
+    parser,
     chunks: chunkRefs,
   };
 };
@@ -364,9 +404,10 @@ export const embedFileForRag = async ({
     if (ocrDocument != null) {
       ragMetadata = await embedFixtureDocument({
         jwtToken,
-        doc: ocrDocument,
+        doc: ocrDocument.doc,
         fileId: file_id,
         entityId: entity_id,
+        parser: ocrDocument.parser,
       });
     } else {
       ragMetadata = await embedNativeDocument({

@@ -33,6 +33,12 @@ export interface NormalizedOcrDocument {
   title?: string;
   sourceSha256: string;
   processingMode: OcrProcessingMode;
+  /**
+   * `true` when the source only provides whole-document content (no page
+   * map). Citations must then stay document-level — page indices are not
+   * invented for chunks and the source card claims no page location.
+   */
+  documentLevel?: boolean;
   pages: NormalizedOcrPage[];
 }
 

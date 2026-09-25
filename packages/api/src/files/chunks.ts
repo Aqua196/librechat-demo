@@ -12,6 +12,8 @@ export interface PreparedChunk {
   chunkId: string;
   text: string;
   pageIndex: number;
+  /** Heading trail (`A > B > C`) for the section this chunk belongs to. */
+  sectionPath?: string;
 }
 
 /** Page span inside the combined embed text, used for readback alignment. */
