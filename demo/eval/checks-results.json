@@ -1,0 +1,81 @@
+{
+  "base": "https://roman-oxford-carroll-introduced.trycloudflare.com",
+  "started": "2026-09-25T17:19:14.298Z",
+  "checks": [
+    {
+      "name": "demo_file_list",
+      "count": 16
+    },
+    {
+      "name": "user2_file_list",
+      "http": 200,
+      "count": 0
+    },
+    {
+      "name": "user2_get_demo_file_preview",
+      "http": 403,
+      "body": "{\"error\":\"Forbidden\",\"message\":\"Insufficient permissions to access this file\"}"
+    },
+    {
+      "name": "user2_get_demo_file_agent_route",
+      "http": 200,
+      "body": "[]"
+    },
+    {
+      "name": "user2_get_demo_file_by_id",
+      "http": 404,
+      "body": "{\"message\":\"Endpoint not found\"}"
+    },
+    {
+      "name": "user2_get_demo_file_convo_download",
+      "http": 404,
+      "body": "{\"message\":\"Endpoint not found\"}"
+    },
+    {
+      "name": "user2_delete_demo_file",
+      "http": 403,
+      "body": "{\"message\":\"You can only delete files you have access to\",\"unauthorizedFiles\":[\"07875f14-87d1-46e5-9be7-ee5336ab0376\"]}"
+    },
+    {
+      "name": "demo_file_still_present_after_u2_delete",
+      "present": true
+    },
+    {
+      "name": "user2_read_demo_conversation",
+      "http": 404,
+      "body": "{\"error\":\"Conversation not found\"}"
+    },
+    {
+      "name": "unauthenticated_file_list",
+      "http": 401
+    },
+    {
+      "name": "scanned_pdf_upload",
+      "http": 500,
+      "body": "{\"message\":\"Error processing file\"}",
+      "visibly_errors": true
+    },
+    {
+      "name": "scanned_pdf_record_after_failure",
+      "records": 0
+    },
+    {
+      "name": "duplicate_upload",
+      "first": {
+        "http": 200,
+        "file_id": "22abb3f0-71bf-48e3-a91b-aa5f99831743"
+      },
+      "second": {
+        "http": 200,
+        "file_id": "8d081129-525d-4a89-b088-ba68d5e822f5"
+      },
+      "distinct_ids": true
+    },
+    {
+      "name": "owner_delete_own_file",
+      "http": 200,
+      "body": "{\"message\":\"Files deleted successfully\"}"
+    }
+  ],
+  "finished": "2026-09-25T17:21:12.769Z"
+}

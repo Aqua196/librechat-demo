@@ -92,11 +92,45 @@ const primeFiles = async (options) => {
  * @param {boolean} [options.fileCitations=false] - Whether to include citation instructions
  * @returns
  */
+/**
+ * Embedding/index fingerprint a file's chunks were produced under
+ * (`<model>@<chunkSize>/<overlap>` or `RAG_INDEX_VERSION`). A file ingested
+ * under a different config holds vectors from another space — mixing them
+ * into retrieval would silently corrupt results, so mismatched files are
+ * excluded from querying. Files without the field (pre-provenance uploads)
+ * are allowed: their compatibility cannot be determined.
+ */
+const currentIndexVersion = () =>
+  process.env.RAG_INDEX_VERSION ??
+  `${process.env.EMBEDDINGS_MODEL ?? 'bge-m3'}@${process.env.CHUNK_SIZE ?? '1500'}/${process.env.CHUNK_OVERLAP ?? '190'}`;
+
+const compatibleFiles = (files) => {
+  const expected = currentIndexVersion();
+  const incompatible = files.filter(
+    (file) =>
+      typeof file?.metadata?.rag?.indexVersion === 'string' &&
+      file.metadata.rag.indexVersion !== expected,
+  );
+  if (incompatible.length > 0) {
+    logger.warn(
+      `[${Tools.file_search}] excluding ${incompatible.length} file(s) embedded under a different index version (${expected})`,
+      incompatible.map((f) => f.file_id),
+    );
+  }
+  return files.filter((file) => !incompatible.includes(file));
+};
+
 const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = false }) => {
   return tool(
     async ({ query }) => {
-      if (files.length === 0) {
-        return ['No files to search. Instruct the user to add files for the search.', undefined];
+      const searchable = compatibleFiles(files);
+      if (searchable.length === 0) {
+        return [
+          files.length > 0
+            ? 'Attached files were embedded under a different index version and cannot be searched. Re-upload the file to index it with the current embedding configuration.'
+            : 'No files to search. Instruct the user to add files for the search.',
+          undefined,
+        ];
       }
       const jwtToken = generateShortLivedToken(userId);
       if (!jwtToken) {
@@ -128,7 +162,7 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
         return body;
       };
 
-      const queryPromises = files.map((file) =>
+      const queryPromises = searchable.map((file) =>
         axios
           .post(`${process.env.RAG_API_URL}/query`, createQueryBody(file), {
             headers: {
@@ -152,7 +186,7 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
       // digest -> 0-based page indices, built from each file's ingest-time
       // metadata.rag chunk map (fixture uploads carry real page indices;
       // native PDFs carry the loader's own page field).
-      const pageIndexMaps = files.map((file) => {
+      const pageIndexMaps = searchable.map((file) => {
         const chunks = file?.metadata?.rag?.chunks;
         if (!Array.isArray(chunks) || chunks.length === 0) {
           return null;
@@ -169,7 +203,7 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
       // digest -> position + section of the chunk within its file's
       // ingest-time chunk list. The list follows document order, so
       // index ± 1 locates a hit's adjacent context.
-      const chunkInfoMaps = files.map((file) => {
+      const chunkInfoMaps = searchable.map((file) => {
         const chunks = file?.metadata?.rag?.chunks;
         if (!Array.isArray(chunks) || chunks.length === 0) {
           return null;
@@ -190,7 +224,7 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
           if (result === null) {
             return [];
           }
-          const file = files[fileIndex];
+          const file = searchable[fileIndex];
           const pageIndexMap = pageIndexMaps[fileIndex];
           const chunkInfoMap = chunkInfoMaps[fileIndex];
           return result.data.map(([docInfo, distance]) => {
@@ -249,7 +283,7 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
           typeof result.digest === 'string'
             ? chunkInfoMaps[result.fileIndex]?.get(result.digest)
             : undefined;
-        const chunks = files[result.fileIndex]?.metadata?.rag?.chunks;
+        const chunks = searchable[result.fileIndex]?.metadata?.rag?.chunks;
         if (chunkInfo == null || !Array.isArray(chunks)) {
           continue;
         }

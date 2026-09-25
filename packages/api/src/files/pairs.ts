@@ -89,7 +89,10 @@ const toNormalizedDocument = (
   return null;
 };
 
-const loadPair = async (sha256: string): Promise<NormalizedOcrDocument | null> => {
+const loadPair = async (
+  sha256: string,
+  fileName: string,
+): Promise<NormalizedOcrDocument | null> => {
   const candidate = path.join(resolvePairsDir(), `${sha256}.json`);
   let raw: string;
   try {
@@ -107,7 +110,7 @@ const loadPair = async (sha256: string): Promise<NormalizedOcrDocument | null> =
     logger.warn(`[pairedOcrSource] invalid JSON at ${candidate} — ignored`);
     return null;
   }
-  return toNormalizedDocument(parsed as PairedDocumentInput, sha256, candidate);
+  return toNormalizedDocument(parsed as PairedDocumentInput, sha256, fileName);
 };
 
 /**
@@ -120,11 +123,7 @@ const loadPair = async (sha256: string): Promise<NormalizedOcrDocument | null> =
 export const pairedOcrSource: OcrDocumentSource = {
   match: async ({ filePath, fileName }) => {
     const sha256 = await computeFileSha256(filePath);
-    const doc = await loadPair(sha256);
-    if (doc == null) {
-      return null;
-    }
-    return { ...doc, title: doc.title ?? fileName };
+    return loadPair(sha256, fileName);
   },
 };
 

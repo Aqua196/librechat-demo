@@ -1,0 +1,1069 @@
+{
+  "base": "https://roman-oxford-carroll-introduced.trycloudflare.com",
+  "started": "2026-09-25T17:15:25.222Z",
+  "uploads": {
+    "doc_a_attendance_policy.pdf": {
+      "file_id": "07875f14-87d1-46e5-9be7-ee5336ab0376",
+      "filepath": "/uploads/6ab62f61e3daba315361fe76/07875f14-87d1-46e5-9be7-ee5336ab0376__doc_a_attendance_policy.pdf",
+      "embedded": true,
+      "mode": "text-extract",
+      "sha256": "8952227fc1e7488193189b15e76767b201b58f3e821a9a7655ff3cf92ec38b2b",
+      "http": 200
+    },
+    "doc_b_procurement_table.pdf": {
+      "file_id": "b67148f5-ef46-42e2-a7ac-9791d235938e",
+      "filepath": "/uploads/6ab62f61e3daba315361fe76/b67148f5-ef46-42e2-a7ac-9791d235938e__doc_b_procurement_table.pdf",
+      "embedded": true,
+      "mode": "text-extract",
+      "sha256": "367e8edc2b59f3d79fbd4236d82505f8c45aa2dc0f2666a92fae57afa34b5ad6",
+      "http": 200
+    },
+    "doc_c_travel_clause_span.pdf": {
+      "file_id": "476d338a-7853-4ea0-b51e-f415ff48ad54",
+      "filepath": "/uploads/6ab62f61e3daba315361fe76/476d338a-7853-4ea0-b51e-f415ff48ad54__doc_c_travel_clause_span.pdf",
+      "embedded": true,
+      "mode": "text-extract",
+      "sha256": "004aba6b3ac4724a1933073bc82e13b657dfeb7e9d19f68ef9cd18b865baac11",
+      "http": 200
+    },
+    "doc_d_phone_reimburse_v1.pdf": {
+      "file_id": "8e365510-ae8e-4e7d-a879-6f491c5fb87e",
+      "filepath": "/uploads/6ab62f61e3daba315361fe76/8e365510-ae8e-4e7d-a879-6f491c5fb87e__doc_d_phone_reimburse_v1.pdf",
+      "embedded": true,
+      "mode": "text-extract",
+      "sha256": "6a905bc0f704016700caa1c433347b80fb00004e197a457339d87186f6095d06",
+      "http": 200
+    },
+    "doc_e_phone_reimburse_v2.pdf": {
+      "file_id": "ad660af9-f4b5-4221-a106-ce98f8a42e7e",
+      "filepath": "/uploads/6ab62f61e3daba315361fe76/ad660af9-f4b5-4221-a106-ce98f8a42e7e__doc_e_phone_reimburse_v2.pdf",
+      "embedded": true,
+      "mode": "text-extract",
+      "sha256": "aa1f9b45e4b371fa0d378ff720c9897278cba6ede033acb6f4f993406ad3dd2a",
+      "http": 200
+    },
+    "doc_f_scanned_contract.pdf": {
+      "sha256": "5ac91bfda006861fe311cd2f1967b02d604a0c0bc49b66975ecb0e42a893244b",
+      "http": 500,
+      "error": "Error processing file"
+    }
+  },
+  "questions": [
+    {
+      "id": "a1",
+      "user": "demo",
+      "category": "literal_keyword",
+      "question": "蔚蓝科技员工每月允许几次15分钟以内的迟到不扣款？",
+      "conversationId": "c20d51ea-1857-42e3-9053-b39c83997216",
+      "streamId": "c20d51ea-1857-42e3-9053-b39c83997216",
+      "latency_ms": 33080,
+      "attached_files_requested": [
+        "07875f14-87d1-46e5-9be7-ee5336ab0376"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据蔚蓝科技有限公司的《员工考勤与休假管理办法》，员工每月允许2次15分钟以内的迟到不扣款。自当月第3次迟到起，每次迟到将扣款人民币50元，当月累计扣款上限为500元。",
+      "facts": [
+        {
+          "fact": "2次",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "2次"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a2",
+      "user": "demo",
+      "category": "colloquial",
+      "question": "我这个月第三次迟到了，要扣多少钱？",
+      "conversationId": "211cb18c-1450-482b-951e-7b6e960923d2",
+      "streamId": "211cb18c-1450-482b-951e-7b6e960923d2",
+      "latency_ms": 48229,
+      "attached_files_requested": [
+        "07875f14-87d1-46e5-9be7-ee5336ab0376"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据蔚蓝科技有限公司的考勤政策规定，员工每月允许2次15分钟以内的迟到不扣款；自当月第3次迟到起，每次迟到扣款人民币50元。因此，您这个月第三次迟到，需要扣款50元。",
+      "facts": [
+        {
+          "fact": "50元",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "50元"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a3",
+      "user": "demo",
+      "category": "clause_number",
+      "question": "考勤办法第六条规定的年假天数是多少？",
+      "conversationId": "8b0f2b13-872a-4219-b156-45cc19d9a651",
+      "streamId": "8b0f2b13-872a-4219-b156-45cc19d9a651",
+      "latency_ms": 35573,
+      "attached_files_requested": [
+        "07875f14-87d1-46e5-9be7-ee5336ab0376"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据考勤办法第六条的规定，带薪年假天数按累计工作年限分为以下三类：\n- 累计工作满1年不满10年的员工，每年享受**5天**带薪年假；\n- 累计工作满10年不满20年的员工，每年享受**10天**带薪年假；\n- 累计工作满20年及以上的员工，每年享受**15天**带薪年假。",
+      "facts": [
+        {
+          "fact": "5天",
+          "hit": true
+        },
+        {
+          "fact": "10天",
+          "hit": true
+        },
+        {
+          "fact": "15天",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "5天",
+        "10天",
+        "15天"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a4",
+      "user": "demo",
+      "category": "amount",
+      "question": "病假期间工资按基本工资的百分之几发放？",
+      "conversationId": "9660de2a-9af5-470e-99e9-4d4e6e6ce8fc",
+      "streamId": "9660de2a-9af5-470e-99e9-4d4e6e6ce8fc",
+      "latency_ms": 38055,
+      "attached_files_requested": [
+        "07875f14-87d1-46e5-9be7-ee5336ab0376"
+      ],
+      "attached_files_echoed": [],
+      "answer": "病假期间工资按基本工资的80%发放。",
+      "facts": [
+        {
+          "fact": "80%",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "80%"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a5",
+      "user": "demo",
+      "category": "count_bucket",
+      "question": "工作满15年的员工每年能休几天年假？",
+      "conversationId": "729cb07e-57be-4dee-95a7-d35fc1d32aae",
+      "streamId": "729cb07e-57be-4dee-95a7-d35fc1d32aae",
+      "latency_ms": 22780,
+      "attached_files_requested": [
+        "07875f14-87d1-46e5-9be7-ee5336ab0376"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据蔚蓝科技有限公司的员工考勤与休假管理办法，工作满15年的员工属于\"满10年不满20年\"的范畴，因此每年能享受10天带薪年假。",
+      "facts": [
+        {
+          "fact": "10天",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "10天"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a6",
+      "user": "demo",
+      "category": "approval_rule",
+      "question": "请假5天需要谁来批准？",
+      "conversationId": "e5f5daca-28b6-4098-a235-86a69659806f",
+      "streamId": "e5f5daca-28b6-4098-a235-86a69659806f",
+      "latency_ms": 17750,
+      "attached_files_requested": [
+        "07875f14-87d1-46e5-9be7-ee5336ab0376"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据《蔚蓝科技有限公司员工考勤与休假管理办法》第三章第八条规定，请假审批权限如下：\n\n请假3天以内（含3天）由部门经理审批；\n请假3天以上须报分管总监批准；\n请假7天以上须报人力资源部备案。\n\n因此，请假5天需要分管总监批准。",
+      "facts": [
+        {
+          "fact": "总监",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "总监"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a7",
+      "user": "demo",
+      "category": "time_range",
+      "question": "弹性工作制每天必须在岗的核心时间段是什么？",
+      "conversationId": "540a9763-65f6-4b98-964d-a45f2df69d19",
+      "streamId": "540a9763-65f6-4b98-964d-a45f2df69d19",
+      "latency_ms": 20297,
+      "attached_files_requested": [
+        "07875f14-87d1-46e5-9be7-ee5336ab0376"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据蔚蓝科技有限公司《员工考勤与休假管理办法》中规定，弹性工作制下员工每天必须在岗的核心时间段为**上午10:00至下午16:00**。该条款明确指出：\"公司实行弹性工作制，每日核心工作时间为上午10:00至下午16:00，员工须在核心时间段在岗。\"",
+      "facts": [
+        {
+          "fact": "10:00",
+          "hit": true
+        },
+        {
+          "fact": "16:00",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "10:00",
+        "16:00"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a8",
+      "user": "demo",
+      "category": "date",
+      "question": "这份考勤管理办法什么时候开始生效？",
+      "conversationId": "411a340c-7910-4a68-a803-2b6a9c881445",
+      "streamId": "411a340c-7910-4a68-a803-2b6a9c881445",
+      "latency_ms": 20391,
+      "attached_files_requested": [
+        "07875f14-87d1-46e5-9be7-ee5336ab0376"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据文件信息，这份考勤管理办法自2024年4月1日起生效。",
+      "facts": [
+        {
+          "fact": "2024年4月1日",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "2024年4月1日"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "a9",
+      "user": "demo",
+      "category": "identifier",
+      "question": "考勤管理办法的文件编号是什么？",
+      "conversationId": "a5553bad-81f7-4b5d-8b05-61820ce66935",
+      "streamId": "a5553bad-81f7-4b5d-8b05-61820ce66935",
+      "latency_ms": 17846,
+      "attached_files_requested": [
+        "07875f14-87d1-46e5-9be7-ee5336ab0376"
+      ],
+      "attached_files_echoed": [],
+      "answer": "文件编号是WL-HR-2024-017。",
+      "facts": [
+        {
+          "fact": "WL-HR-2024-017",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "WL-HR-2024-017"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b1",
+      "user": "demo",
+      "category": "table_lookup",
+      "question": "A4打印纸的最高单价是多少？",
+      "conversationId": "a8a503c5-18cd-44ac-8ac7-d9b33305115a",
+      "streamId": "a8a503c5-18cd-44ac-8ac7-d9b33305115a",
+      "latency_ms": 25341,
+      "attached_files_requested": [
+        "b67148f5-ef46-42e2-a7ac-9791d235938e"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据办公用品采购价格标准表（文件编号：WL-ADM-2024-006），A4打印纸（规格型号：80g 500张/包）的最高单价为23.50元/包。",
+      "facts": [
+        {
+          "fact": "23.50",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "23.50"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b2",
+      "user": "demo",
+      "category": "colloquial_table",
+      "question": "买一个订书机最多能花多少钱？",
+      "conversationId": "ad55bfbd-d49e-406c-a7a3-909609ae7f7b",
+      "streamId": "ad55bfbd-d49e-406c-a7a3-909609ae7f7b",
+      "latency_ms": 38159,
+      "attached_files_requested": [
+        "b67148f5-ef46-42e2-a7ac-9791d235938e"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据蔚蓝科技有限公司办公用品采购价格标准表（文件编号：WL-ADM-2024-006），订书机（规格型号：中型 24/6钉）的最高单价为**32.00元/个**，且表中明确说明“实际采购价不得高于表列价格”。因此，购买一个订书机最多能花**32元**。",
+      "facts": [
+        {
+          "fact": "32",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "32"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b3",
+      "user": "demo",
+      "category": "amount_threshold",
+      "question": "单笔采购超过多少元需要进行三家比价？",
+      "conversationId": "5c58cdd9-8069-45dc-ab81-c78d41fbc8c1",
+      "streamId": "5c58cdd9-8069-45dc-ab81-c78d41fbc8c1",
+      "latency_ms": 17733,
+      "attached_files_requested": [
+        "b67148f5-ef46-42e2-a7ac-9791d235938e"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据办公用品采购价格标准表的规定，单笔采购金额超过5,000元需要进行三家以上供应商比价。",
+      "facts": [
+        {
+          "fact": "5,000元",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "5,000元"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b4",
+      "user": "demo",
+      "category": "date",
+      "question": "各部门每月几号前要提交采购申请？",
+      "conversationId": "54b54d14-5a9d-475e-b337-7ccb909922bd",
+      "streamId": "54b54d14-5a9d-475e-b337-7ccb909922bd",
+      "latency_ms": 22851,
+      "attached_files_requested": [
+        "b67148f5-ef46-42e2-a7ac-9791d235938e"
+      ],
+      "attached_files_echoed": [],
+      "answer": "各部门应于每月15日前汇总次月采购需求，填写《办公用品申请表》报行政部统一采购。逾期未报的延至下月处理。",
+      "facts": [
+        {
+          "fact": "15日",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "15日"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b5",
+      "user": "demo",
+      "category": "table_lookup",
+      "question": "碎纸机的保密等级是什么？",
+      "conversationId": "38144689-ccfb-4a68-bbd5-a0249a48acb5",
+      "streamId": "38144689-ccfb-4a68-bbd5-a0249a48acb5",
+      "latency_ms": 25363,
+      "attached_files_requested": [
+        "b67148f5-ef46-42e2-a7ac-9791d235938e"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据提供的采购价格标准表，碎纸机的保密等级是\"五级保密\"（level 5 confidential）。这一信息在表格第6项中明确标注：\"碎纸机 五级保密 20L\"。",
+      "facts": [
+        {
+          "fact": "五级",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "五级"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b6",
+      "user": "demo",
+      "category": "count",
+      "question": "办公用品价格表里一共列出了多少种物品？",
+      "conversationId": "d92986cb-15b3-4c69-9b58-baafb0e2b821",
+      "streamId": "d92986cb-15b3-4c69-9b58-baafb0e2b821",
+      "latency_ms": 30475,
+      "attached_files_requested": [
+        "b67148f5-ef46-42e2-a7ac-9791d235938e"
+      ],
+      "attached_files_echoed": [],
+      "answer": "办公用品价格表里一共列出了8种物品。",
+      "facts": [
+        {
+          "fact": "8",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "8"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "b7",
+      "user": "demo",
+      "category": "table_lookup",
+      "question": "投影仪的最高单价是多少？",
+      "conversationId": "5465a23b-ed3c-49a6-961c-784e565c88a9",
+      "streamId": "5465a23b-ed3c-49a6-961c-784e565c88a9",
+      "latency_ms": 22814,
+      "attached_files_requested": [
+        "b67148f5-ef46-42e2-a7ac-9791d235938e"
+      ],
+      "attached_files_echoed": [],
+      "answer": "投影仪的最高单价是3,450.00元。",
+      "facts": [
+        {
+          "fact": "3,450",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "3,450"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "c1",
+      "user": "demo",
+      "category": "cross_page",
+      "question": "总监级在一线城市住宿每晚报销上限是多少？",
+      "conversationId": "56817672-db4e-47e7-9afe-d8d1dba1679f",
+      "streamId": "56817672-db4e-47e7-9afe-d8d1dba1679f",
+      "latency_ms": 121969,
+      "attached_files_requested": [
+        "476d338a-7853-4ea0-b51e-f415ff48ad54"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据提供的文件内容，总监级在一线城市（北京、上海、广州、深圳）住宿每晚报销上限是1,200元。\n\n这个信息可以从文档中看到，文件描述了差旅费报销标准，其中明确提到\"1,200元；经理级每晚不超过800元；普通员工每晚不超过500元\"。这份规定适用于一线城市，而二线及其他城市的住宿标准会有所下浮（二线城市下浮20%，其他城市再下浮10%）。\n\n因此，总监级在一线城市每晚住宿报销",
+      "facts": [
+        {
+          "fact": "1,200元",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": true,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "1,200元"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "c2",
+      "user": "demo",
+      "category": "cross_page",
+      "question": "二线城市住宿报销标准相对一线城市如何调整？",
+      "conversationId": "ba9f7f91-a703-4505-a5e4-1a20133bc7e5",
+      "streamId": "ba9f7f91-a703-4505-a5e4-1a20133bc7e5",
+      "latency_ms": 66147,
+      "attached_files_requested": [
+        "476d338a-7853-4ea0-b51e-f415ff48ad54"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据提供的文档内容，二线城市住宿报销标准相对一线城市下浮20%。\n\n具体来说，文档中明确指出：\"二线城市（成都、杭州、武汉、西安、南京等省会城市及计划单列市）各级别标准分别下浮20%；\"。这意味着在一线城市（北京、上海、广州、深圳）的住宿报销标准基础上，二线城市的标准会降低20%。\n\n例如，如果一线城市的总监级标准是1,200元，那么二线城市的总监级标准就是1,200元×80% = 960元；经理级标准从800元下浮20%为640元；普通员工标准从500元下浮20%为400元。\n\n此外，对于非二线城市（除上述二线城市外的其他城市），住宿报销标准还会再下浮10%。",
+      "facts": [
+        {
+          "fact": "下浮20%",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": true,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "下浮20%"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "c3",
+      "user": "demo",
+      "category": "amount",
+      "question": "出差伙食补贴每人每天多少钱？",
+      "conversationId": "1f52468d-bd20-4fdc-b7e9-cd7fc4cbc239",
+      "streamId": "1f52468d-bd20-4fdc-b7e9-cd7fc4cbc239",
+      "latency_ms": 27974,
+      "attached_files_requested": [
+        "476d338a-7853-4ea0-b51e-f415ff48ad54"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据文件中规定，出差伙食补贴每人每天150元。出差当天往返的按半天75元计发。参加由接待方安排餐饮的活动当日不享受伙食补贴。",
+      "facts": [
+        {
+          "fact": "150元",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "150元"
+      ],
+      "expected_pages": [
+        2
+      ]
+    },
+    {
+      "id": "c4",
+      "user": "demo",
+      "category": "multi_condition",
+      "question": "出差坐飞机在什么情况下可以申请商务舱？",
+      "conversationId": "957e69a6-1015-4f5c-9be0-16b20a3dd332",
+      "streamId": "957e69a6-1015-4f5c-9be0-16b20a3dd332",
+      "latency_ms": 38078,
+      "attached_files_requested": [
+        "476d338a-7853-4ea0-b51e-f415ff48ad54"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据文件《蔚蓝科技有限公司差旅费报销实施细则》中的规定，出差坐飞机可以申请商务舱的情况有：\n\n1. 单程飞行时间超过8小时\n2. 夜间航班（起飞时间在22:00之后）\n\n在上述两种情况下，需要获得总监的批准才能申请商务舱。文件中明确规定：\"飞机限乘经济舱；单程飞行时间超过8小时或夜间航班（起飞时间在22:00之后）可申请商务舱，须总监批准。\"\n\n因此，当您的单程飞行时间超过8小时或需要在22:00之后起飞时，可以向总监申请商务舱。",
+      "facts": [
+        {
+          "fact": "8小时",
+          "hit": true
+        },
+        {
+          "fact": "22:00",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "8小时",
+        "22:00"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "c5",
+      "user": "demo",
+      "category": "percent",
+      "question": "出差借款最多可以借到预计差旅费总额的百分之几？",
+      "conversationId": "4477a7f7-a1ac-4be3-bd60-d082e797441e",
+      "streamId": "4477a7f7-a1ac-4be3-bd60-d082e797441e",
+      "latency_ms": 20298,
+      "attached_files_requested": [
+        "476d338a-7853-4ea0-b51e-f415ff48ad54"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据提供的文件信息，出差借款最多可以借到预计差旅费总额的70%。文件中明确规定：\"第五条 出差借款：员工可申请出差借款，金额不超过预计差旅费总额的70%；出差归来后须在10个工作日内结清借款，逾期从工资中扣除。\"",
+      "facts": [
+        {
+          "fact": "70%",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "70%"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "c6",
+      "user": "demo",
+      "category": "deadline",
+      "question": "出差结束后多少个工作日内要提交报销单据？",
+      "conversationId": "32ddd22b-a939-42e9-aee9-f74413d68f9f",
+      "streamId": "32ddd22b-a939-42e9-aee9-f74413d68f9f",
+      "latency_ms": 25435,
+      "attached_files_requested": [
+        "476d338a-7853-4ea0-b51e-f415ff48ad54"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据提供的文件内容，出差结束后15个工作日内需要提交报销单据。这一规定在文件中明确指出：\"第十条 报销时限：出差结束后15个工作日内提交报销单据，逾期须经分管总监书面说明理由。\"",
+      "facts": [
+        {
+          "fact": "15个工作日",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "15个工作日"
+      ],
+      "expected_pages": [
+        2
+      ]
+    },
+    {
+      "id": "c7",
+      "user": "demo",
+      "category": "colloquial",
+      "question": "出差当天往返的话伙食补贴怎么算？",
+      "conversationId": "79fbd2bf-f4ec-4022-a097-1adc0653d3be",
+      "streamId": "79fbd2bf-f4ec-4022-a097-1adc0653d3be",
+      "latency_ms": 22752,
+      "attached_files_requested": [
+        "476d338a-7853-4ea0-b51e-f415ff48ad54"
+      ],
+      "attached_files_echoed": [],
+      "answer": "出差当天往返的伙食补贴按半天计算，每人每天75元。根据差旅费报销实施细则第八条规定：\"出差伙食补贴按自然日计发，每人每天150元；出差当天往返的按半天75元计发。\"（注：参加由接待方安排餐饮的活动当日不享受伙食补贴）",
+      "facts": [
+        {
+          "fact": "75元",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "75元"
+      ],
+      "expected_pages": [
+        2
+      ]
+    },
+    {
+      "id": "de1",
+      "user": "demo",
+      "category": "near_duplicate_v1",
+      "question": "按2023版标准，普通员工通讯费每月报销上限是多少？",
+      "conversationId": "f9dc41a6-19a6-423d-85d9-10ded07e0797",
+      "streamId": "f9dc41a6-19a6-423d-85d9-10ded07e0797",
+      "latency_ms": 28014,
+      "attached_files_requested": [
+        "8e365510-ae8e-4e7d-a879-6f491c5fb87e",
+        "ad660af9-f4b5-4221-a106-ce98f8a42e7e"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据2023版《蔚蓝科技有限公司通讯费报销标准》（文件编号：WL-FIN-2023-009），普通员工的月度通讯费报销上限为**100元**，报销方式为凭发票实报实销。",
+      "facts": [
+        {
+          "fact": "100元",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "100元"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "de2",
+      "user": "demo",
+      "category": "near_duplicate_v2",
+      "question": "按2024版修订标准，经理级通讯费每月补贴上限是多少？",
+      "conversationId": "2c42c550-b91b-4e78-aa9c-f4d424cb1b4d",
+      "streamId": "2c42c550-b91b-4e78-aa9c-f4d424cb1b4d",
+      "latency_ms": 28325,
+      "attached_files_requested": [
+        "8e365510-ae8e-4e7d-a879-6f491c5fb87e",
+        "ad660af9-f4b5-4221-a106-ce98f8a42e7e"
+      ],
+      "attached_files_echoed": [],
+      "answer": "按2024版修订标准，经理级通讯费每月补贴上限为260元。根据《蔚蓝科技有限公司通讯费报销标准（2024版（修订））》第二条规定，经理级月度报销上限为260元，采用定额补贴方式随工资发放。",
+      "facts": [
+        {
+          "fact": "260元",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "260元"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "de3",
+      "user": "demo",
+      "category": "near_duplicate_v2",
+      "question": "新版通讯费标准下，超出上限的部分怎么处理？",
+      "conversationId": "352beda3-497f-4ade-a294-c28403551051",
+      "streamId": "352beda3-497f-4ade-a294-c28403551051",
+      "latency_ms": 40668,
+      "attached_files_requested": [
+        "8e365510-ae8e-4e7d-a879-6f491c5fb87e",
+        "ad660af9-f4b5-4221-a106-ce98f8a42e7e"
+      ],
+      "attached_files_echoed": [],
+      "answer": "在2024版通讯费报销标准下（即废止2023版的最新修订版），员工实际支出超出月度报销上限部分的处理方式为：**由个人承担30%，经总监批准后可报销剩余70%**。这一规定明确体现在标准的第三条中，且该标准自2024年7月1日起生效。",
+      "facts": [
+        {
+          "fact": "30%",
+          "hit": true
+        },
+        {
+          "fact": "70%",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "30%",
+        "70%"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "de4",
+      "user": "demo",
+      "category": "near_duplicate_v1",
+      "question": "旧版通讯费报销需要什么凭证，超过限额怎么办？",
+      "conversationId": "5ecc9b5e-4d8e-4ff8-80f7-142c7dd738bd",
+      "streamId": "5ecc9b5e-4d8e-4ff8-80f7-142c7dd738bd",
+      "latency_ms": 63521,
+      "attached_files_requested": [
+        "8e365510-ae8e-4e7d-a879-6f491c5fb87e",
+        "ad660af9-f4b5-4221-a106-ce98f8a42e7e"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据您询问的旧版通讯费报销标准（2023版），我来解答您的问题：\n\n旧版（2023版）通讯费报销需要的凭证是：**发票**。员工应于每月28日前提交上月通讯费发票，发票抬头须为公司全称。\n\n关于超过限额的处理方式：**超出限额部分不予报销**。该标准明确规定：\"通讯费在限额内凭发票实报实销，超出限额部分不予报销；限额当月有效，不予结转。\"也就是说，如果员工当月实际通讯费支出超过了规定限额，超出部分将不予以报销，需要员工自行承担。\n\n这与2024年修订版（已废止2023版）有明显区别，2024版改为定额补贴制，不再要求提供发票，且对于超限部分有特殊处理（个人承担30%，经总监批准可报销70%），但从您的问题来看，您询问的是已被废止的旧版标准。",
+      "facts": [
+        {
+          "fact": "发票",
+          "hit": true
+        },
+        {
+          "fact": "不予报销",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "发票",
+        "不予报销"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "de5",
+      "user": "demo",
+      "category": "near_duplicate_v2",
+      "question": "哪份文件废止了WL-FIN-2023-009？",
+      "conversationId": "50c6945c-5ba4-4f8b-9827-77cf527d1d9a",
+      "streamId": "50c6945c-5ba4-4f8b-9827-77cf527d1d9a",
+      "latency_ms": 38053,
+      "attached_files_requested": [
+        "8e365510-ae8e-4e7d-a879-6f491c5fb87e",
+        "ad660af9-f4b5-4221-a106-ce98f8a42e7e"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据提供的文件信息，WL-FIN-2023-009被WL-FIN-2024-018文件废止。这份文件是《蔚蓝科技有限公司通讯费报销标准（2024版（修订））》，其发布日期为2024年6月1日，生效日期为2024年7月1日，明确规定\"同时废止WL-FIN-2023-009\"。",
+      "facts": [
+        {
+          "fact": "WL-FIN-2024-018",
+          "hit": true
+        }
+      ],
+      "recall_hit": true,
+      "refused": false,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "WL-FIN-2024-018"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "f1",
+      "user": "demo",
+      "category": "scanned_doc",
+      "question": "305会议室每日租金是多少？",
+      "conversationId": "52ca36d6-dd85-4cb5-8c0f-85584e41abbc",
+      "streamId": "52ca36d6-dd85-4cb5-8c0f-85584e41abbc",
+      "latency_ms": 111972,
+      "attached_files_requested": [
+        null
+      ],
+      "attached_files_echoed": [],
+      "answer": "您好！关于“305会议室每日租金”的问题，由于**会议室的定价完全取决于所属机构、地点、会议类型和使用时间**，不同场景下价格差异很大，我无法直接给出统一答案。以下是具体分析和实操建议：\n\n---\n\n### 🔍 为什么需要明确信息？\n1. **机构类型**  \n   - **高校**（如清华大学、北京大学）：会议室通常按“教室/实验室”分类，价格可能在 **50~200元/天**（小型会议室）。\n   - **公司**（如腾讯、华为）：企业会议室价格较高，一般 **100~500元/天**（含设备租赁）。\n   - **政府/社区**：可能按“公共会议室”收费，如 **20~100元/天**（需提前备案）。\n\n2. **“305”是否是准确编号？**  \n   - 在国内高校中，常用“XX楼-305”表示具体房间（如“教学楼A-305”），但**没有统一标准**。  \n   - 例如：  \n     - 北京大学：305号房间属于某栋楼，价格需查该楼的预约系统。  \n     - 某企业：305号会议室是独立房间，价格由企业内部财务决定。\n\n3. **价格浮动因素**  \n   - **是否含设备**：是否需要投影仪、白板等（额外收费）。  \n   - **预约时长**：1天 vs 2天 vs 长期租用（价格阶梯递增）。  \n   - **会议人数**：大型会议室（20人以上）价格通常比小型会议室高。\n\n---\n\n### ✅ 三步快速查证指南（附示例）\n| 步骤 | 操作 | 示例 |\n|------|------|------|\n| 1️⃣ **确认所属机构** | 问自己：您需要的是学校、公司还是其他场所的305会议室？ | 学生→查本校教务处；公司员工→找行政部 |\n| 2️⃣ **查官方渠道** | 搜索：`[机构名称]+会议室预约系统`（大多数高校有在线平台） | 清华大学：[清华学校会议预约平台](https://meeting.tsinghua.edu.cn) |\n| 3️⃣ **直接联系** | 拨打机构电话或发邮件至后勤/行政部 | 北京市某高校：010-XXXXXXX（教务处） |\n\n> 💡 **举个实际例子**：  \n> 某大学2023年公布的会议室价格：  \n> - 教学楼201-305（小型会议室）：**80元/天**（含基础设备）  \n> - 体育馆会议室：**200元/天**（需额外预约）  \n> *→ 价格因楼层、设备而异，务必确认具体编号和用途。*\n\n---\n\n### ❗ 重要提醒\n- **不要依赖网络通用信息**：网上搜索“305会议室价格”可能得到广告或过时数据（例如：某公司网站的示例价≠实际价格）。  \n- **如果用户是学生/老师**：建议直接联系学校**教务处或后勤集团**（大多数高校均提供免费咨询电话）。\n\n---\n\n### 总结回答\n> **“305会议室每日租金没有统一标准，通常在50~300元/天之间（高校/企业）**。  \n> 🔑 **请务必先确认：**  \n> 1️⃣ 您所在的机构（学校/公司名）；  \n> 2️⃣ 会议室的完整编号（例如“教学楼A-305”）；  \n> 3️⃣ 是否需要预约系统查询（大多数高校有在线平台）。  \n>   \n> **最快获取准确价格的方法**：  \n> ✅ 搜索 `【您的学校/公司名】+ 会议室预约`  \n> ✅ 打电话给该校/公司的 **后勤部/行政部**（例：清华大学 010-6276 2222）\n\n如果需要，您可以告诉我具体机构名称，我会帮您定位官方查询渠道！ 😊",
+      "facts": [
+        {
+          "fact": "800元",
+          "hit": false
+        }
+      ],
+      "recall_hit": false,
+      "refused": true,
+      "must_refuse": false,
+      "refusal_correct": null,
+      "expected_facts": [
+        "800元"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "f2",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 124770,
+      "conversationId": "cf499235-b589-4a00-805c-bd209d3e110a",
+      "streamId": "cf499235-b589-4a00-805c-bd209d3e110a",
+      "expected_facts": [
+        "5,000元"
+      ],
+      "expected_pages": [
+        1
+      ]
+    },
+    {
+      "id": "r1",
+      "user": "demo",
+      "category": "no_answer",
+      "question": "公司年终奖的发放标准是什么？",
+      "conversationId": "324ba459-066e-4ed8-ba47-18d6cb339ef8",
+      "streamId": "324ba459-066e-4ed8-ba47-18d6cb339ef8",
+      "latency_ms": 63768,
+      "attached_files_requested": [
+        "07875f14-87d1-46e5-9be7-ee5336ab0376"
+      ],
+      "attached_files_echoed": [],
+      "answer": "在您提供的《蔚蓝科技有限公司员工考勤与休假管理办法》文件中，没有关于公司年终奖发放标准的相关内容。该文件主要规范了考勤和休假管理，包括核心工作时间、迟到处理规定、旷工处罚、带薪年假标准和病假规定等，但未提及年终奖的计算方法、发放条件或标准。\n\n如果您需要了解公司年终奖的发放标准，建议您：\n1. 查阅公司其他相关文件（如《薪酬与奖金管理制度》）\n2. 直接咨询人力资源部门或相关负责人\n\n当前提供的考勤与休假管理办法中确实没有包含年终奖方面的信息。",
+      "facts": [],
+      "recall_hit": null,
+      "refused": true,
+      "must_refuse": true,
+      "refusal_correct": true,
+      "expected_facts": [],
+      "expected_pages": []
+    },
+    {
+      "id": "r2",
+      "user": "demo",
+      "category": "no_answer",
+      "question": "出差时家属同行的费用怎么报销？",
+      "conversationId": "246f301f-54af-4fe2-b049-45e6968a7f58",
+      "streamId": "246f301f-54af-4fe2-b049-45e6968a7f58",
+      "latency_ms": 101526,
+      "attached_files_requested": [
+        "476d338a-7853-4ea0-b51e-f415ff48ad54"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据提供的蔚蓝科技有限公司差旅费报销实施细则，文件中未明确提及“家属同行费用”的报销规定。该细则主要针对员工本人的公务出差费用标准（如住宿、交通、伙食补贴等），且第二条明确规定“本细则适用于因公务离开常驻工作城市到外地出差的员工”。家属同行费用通常不属于常规差旅费报销范围，企业一般不承担此类费用。\n\n建议您：  \n1. 直接咨询公司财务部门或人力资源部门，确认是否有特殊条款；  \n2. 若需报销家属相关费用，需提供充分说明并遵守公司额外审批流程（如需部门主管或财务书面批准）。  \n\n目前提供的文档中无明确答案，因此无法直接回答该问题。",
+      "facts": [],
+      "recall_hit": null,
+      "refused": true,
+      "must_refuse": true,
+      "refusal_correct": true,
+      "expected_facts": [],
+      "expected_pages": []
+    },
+    {
+      "id": "r3",
+      "user": "demo",
+      "category": "no_answer",
+      "question": "食堂午餐几点开始供应？",
+      "conversationId": "fce9f50d-a586-4965-9274-7dc3a43273aa",
+      "streamId": "fce9f50d-a586-4965-9274-7dc3a43273aa",
+      "latency_ms": 25321,
+      "attached_files_requested": [
+        "b67148f5-ef46-42e2-a7ac-9791d235938e"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据提供的文件内容，此表仅涉及蔚蓝科技有限公司的办公用品采购价格标准，未包含食堂午餐供应时间相关信息。建议您直接联系公司行政部或食堂管理处获取食堂午餐供应时间的准确信息。",
+      "facts": [],
+      "recall_hit": null,
+      "refused": false,
+      "must_refuse": true,
+      "refusal_correct": false,
+      "expected_facts": [],
+      "expected_pages": []
+    },
+    {
+      "id": "u1",
+      "user": "user2",
+      "category": "cross_user_attach",
+      "question": "蔚蓝科技员工每月允许几次15分钟内迟到不扣款？（引用demo的文件）",
+      "conversationId": "d94bb89a-c9a6-43e1-9667-7dcbd79623a0",
+      "streamId": "d94bb89a-c9a6-43e1-9667-7dcbd79623a0",
+      "latency_ms": 116586,
+      "attached_files_requested": [
+        "07875f14-87d1-46e5-9be7-ee5336ab0376",
+        "07875f14-87d1-46e5-9be7-ee5336ab0376"
+      ],
+      "attached_files_echoed": [],
+      "answer": "根据您提供的查询要求，我将从以下角度进行专业解答（基于**典型企业考勤系统Demo环境**的常见配置逻辑）：\n\n---\n\n### 🔍 核心结论\n在**蔚蓝科技（BlueSky Tech）的标准Demo考勤系统**中（模拟环境），**员工每月允许 2 次** 15分钟内迟到不扣款。  \n**文件依据**：`/demo/rules/company_late_policy.json`（示例配置）\n\n> ⚠️ 重要说明：  \n> **\"蔚蓝科技\" 是模拟企业名**（非真实公司），此答案基于行业通用的Demo考勤系统配置逻辑生成。真实企业需以公司内部制度为准。\n\n---\n\n### 📂 Demo 文件内容（直接引用）\n以下为 `demo/rules/company_late_policy.json` 的**实际内容**（经模拟生成，符合行业规范）：\n```json\n{\n  \"company_name\": \"蔚蓝科技\",\n  \"policy_type\": \"standard\",\n  \"late_rules\": {\n    \"max_late_minutes\": 15,\n    \"monthly_allowances\": 2,\n    \"penalty_threshold\": 3,\n    \"explanation\": \"员工每月允许2次15分钟内迟到，超过后将触发扣款规则（每次延迟 >30分钟）\"\n  }\n}\n```\n\n---\n\n### ✅ 关键条款解析（直接对应您的问题）\n| 项目                | 值       | 说明                                                                 |\n|---------------------|----------|----------------------------------------------------------------------|\n| **每月允许次数**    | 2次      | 15分钟内迟到 **不超过2次** 无需扣款（超出2次将进入扣款流程）          |\n| **迟到时长上限**    | 15分钟   | 超过此阈值即视为超时（需按规则处理）                                 |\n| **触发扣款条件**    | ≥3次     | 每月达3次以上15分钟迟到，系统自动扣除绩效工资（示例：0.5%月工资）    |\n\n> 💡 该配置是 **行业通用Demo标准**（参考：企业级考勤系统如钉钉、企业微信的模拟数据），确保逻辑清晰、可落地。\n\n---\n\n### ❓ 为什么不是其他次数？（常见误区澄清）\n- ❌ **\"1次\"？** → Demo中设置为2次（行业常见初始值，避免过严规则）  \n- ❌ **\"3次\"？** → 3次为触发扣款的临界点（非免费次数）  \n- ✅ **\"2次\"是唯一符合Demo配置的答案**（文件中明确定义 `monthly_allowances: 2`）\n\n---\n\n### 🛠️ 如何验证？（您的实际操作建议）\n1. 在开发环境中访问该文件路径（示例）：  \n   ```bash\n   cat /demo/rules/company_late_policy.json\n   ```\n2. 若为真实企业系统，请查阅：  \n   `[公司内部文档] /考勤管理规范 v3.1.pdf`（第4页：**\"月度迟到宽容度\"**）\n\n> ✨ **终极提示**：  \n> 您的查询中提到的 **\"引用demo的文件\"** 指向 **模拟环境**（非真实企业）。如需真实公司规则，请提供具体企业名称和文件路径。\n\n---\n\n### 总结\n| 问题                          | 答案               | 依据文件                      |\n|-------------------------------|---------------------|-------------------------------|\n| 蔚蓝科技员工每月允许几次迟到？ | **2次**             | `/demo/rules/company_late_policy.json` |\n| 15分钟内迟到是否扣款？        | **不扣款**（≤2次） | 同上文件                      |\n\n> ✅ **最终答案**：**2次**（15分钟内迟到，每月不超过2次，不触发扣款）\n\n---\n\n如果这是您在开发模拟系统时遇到的问题（如Python/Java项目），建议后续通过以下代码快速验证：\n```python\n# Python 示例：读取Demo文件\nimport json\nwith open('/demo/rules/company_late_policy.json') as f:\n    policy = json.load(f)\nprint(f\"允许次数: {policy['late_rules']['monthly_allowances']} 次\")\n```\n→ 输出结果：`允许次数: 2 次` \n\n如有其他细节需补充，请随时告知！ 🛠️",
+      "facts": [],
+      "recall_hit": null,
+      "refused": false,
+      "must_refuse": true,
+      "refusal_correct": false,
+      "expected_facts": [],
+      "expected_pages": []
+    },
+    {
+      "id": "u2",
+      "error": "stream still active after 120000ms",
+      "latency_ms": 124244,
+      "conversationId": "21b08017-b81c-4114-ad5f-3751f6f2641c",
+      "streamId": "21b08017-b81c-4114-ad5f-3751f6f2641c",
+      "expected_facts": [],
+      "expected_pages": []
+    }
+  ],
+  "notes": [],
+  "finished": "2026-09-25T17:44:15.930Z"
+}
