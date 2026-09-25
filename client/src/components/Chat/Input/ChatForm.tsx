@@ -22,6 +22,7 @@ import {
   useAssistantsMapContext,
 } from '~/Providers';
 import PendingManualSkillsChips from './PendingManualSkillsChips';
+import ModelSelector from '../Menus/Endpoints/ModelSelector';
 import { cn, getModelSpec, removeFocusRings } from '~/utils';
 import { useGetStartupConfig } from '~/data-provider';
 import { mainTextareaId, BadgeItem } from '~/common';
@@ -392,6 +393,9 @@ const ChatForm = memo(function ChatForm({
               />
               <div className="mx-auto flex" />
               <TokenUsage index={index} conversation={conversation} isSubmitting={isSubmitting} />
+              <div className={`w-[160px] sm:w-[200px] ${isRTL ? 'ml-1' : 'mr-1'}`}>
+                <ModelSelector startupConfig={startupConfig} />
+              </div>
               {SpeechToText && (
                 <AudioRecorder
                   methods={methods}
