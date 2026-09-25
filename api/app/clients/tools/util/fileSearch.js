@@ -18,6 +18,11 @@ const fileSearchJsonSchema = {
   required: ['query'],
 };
 
+/** Adjacent chunks below this size may ride inside a hit's evidence block. */
+const NEIGHBOR_MAX_CHARS = 600;
+/** Cap on the combined evidence text returned to the model. */
+const EVIDENCE_BUDGET_CHARS = 12000;
+
 /**
  *
  * @param {Object} options
@@ -161,17 +166,36 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
         return map;
       });
 
+      // digest -> position + section of the chunk within its file's
+      // ingest-time chunk list. The list follows document order, so
+      // index ± 1 locates a hit's adjacent context.
+      const chunkInfoMaps = files.map((file) => {
+        const chunks = file?.metadata?.rag?.chunks;
+        if (!Array.isArray(chunks) || chunks.length === 0) {
+          return null;
+        }
+        const map = new Map();
+        chunks.forEach((chunk, index) => {
+          if (typeof chunk?.digest === 'string' && !map.has(chunk.digest)) {
+            map.set(chunk.digest, { index, sectionPath: chunk.sectionPath });
+          }
+        });
+        return map;
+      });
+
       // Results stay index-aligned with `files` (failed queries are null and
       // skipped here), so metadata lookup is always against the right file.
-      const formattedResults = results
+      const rankedResults = results
         .flatMap((result, fileIndex) => {
           if (result === null) {
             return [];
           }
           const file = files[fileIndex];
           const pageIndexMap = pageIndexMaps[fileIndex];
+          const chunkInfoMap = chunkInfoMaps[fileIndex];
           return result.data.map(([docInfo, distance]) => {
             const digest = docInfo?.metadata?.digest;
+            const chunkInfo = typeof digest === 'string' ? chunkInfoMap?.get(digest) : undefined;
             let pageIndices = typeof digest === 'string' ? pageIndexMap?.get(digest) : undefined;
             if (pageIndices == null) {
               const nativePage = docInfo?.metadata?.page;
@@ -182,15 +206,90 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
               content: docInfo.page_content,
               distance,
               file_id: file?.file_id,
+              fileIndex,
               // Internal pageIndex is 0-based; display pages shift +1.
               pageIndices,
+              digest: typeof digest === 'string' ? digest : undefined,
+              sectionPath: chunkInfo?.sectionPath,
               processingMode: file?.metadata?.rag?.mode,
               processingLabel: file?.metadata?.rag?.label,
             };
           });
         })
-        .sort((a, b) => a.distance - b.distance)
-        .slice(0, 10);
+        .sort((a, b) => a.distance - b.distance);
+
+      // The same chunk text can surface through multiple files (e.g.
+      // re-uploads) or repeated hits; keep only its highest-scoring
+      // occurrence so the evidence isn't repeated.
+      const seenContents = new Set();
+      const dedupedResults = rankedResults.filter((result) => {
+        if (seenContents.has(result.content)) {
+          return false;
+        }
+        seenContents.add(result.content);
+        return true;
+      });
+
+      // When a hit's chunk sits next to another retrieved chunk from the
+      // same file (index ± 1 in the ordered chunk list) and that neighbor
+      // is short, the neighbor rides inside the hit's evidence block as
+      // adjacent context instead of occupying its own top-N slot.
+      const hitsByDigest = new Map();
+      for (const result of dedupedResults) {
+        if (typeof result.digest === 'string') {
+          hitsByDigest.set(`${result.fileIndex}:${result.digest}`, result);
+        }
+      }
+      const foldedInto = new Map();
+      for (const result of dedupedResults) {
+        if (foldedInto.has(result)) {
+          continue;
+        }
+        const chunkInfo =
+          typeof result.digest === 'string'
+            ? chunkInfoMaps[result.fileIndex]?.get(result.digest)
+            : undefined;
+        const chunks = files[result.fileIndex]?.metadata?.rag?.chunks;
+        if (chunkInfo == null || !Array.isArray(chunks)) {
+          continue;
+        }
+        for (const neighborIndex of [chunkInfo.index - 1, chunkInfo.index + 1]) {
+          const neighborDigest = chunks[neighborIndex]?.digest;
+          const neighbor =
+            typeof neighborDigest === 'string'
+              ? hitsByDigest.get(`${result.fileIndex}:${neighborDigest}`)
+              : undefined;
+          if (
+            neighbor == null ||
+            foldedInto.has(neighbor) ||
+            neighbor.distance <= result.distance ||
+            (neighbor.content?.length ?? 0) >= NEIGHBOR_MAX_CHARS
+          ) {
+            continue;
+          }
+          foldedInto.set(neighbor, result);
+          (result.adjacent ??= []).push(neighbor.content);
+        }
+      }
+
+      const keptResults = dedupedResults.filter((result) => !foldedInto.has(result)).slice(0, 10);
+
+      // Combined evidence text stays within budget: whole lowest-score
+      // chunks are dropped (never mid-sentence). Citation anchors are
+      // emitted per surviving block, so they always line up with the
+      // evidence the model actually receives.
+      const formattedResults = [];
+      let evidenceChars = 0;
+      for (const result of keptResults) {
+        const resultChars =
+          (result.content?.length ?? 0) +
+          (result.adjacent ?? []).reduce((sum, text) => sum + text.length, 0);
+        if (formattedResults.length > 0 && evidenceChars + resultChars > EVIDENCE_BUDGET_CHARS) {
+          break;
+        }
+        formattedResults.push(result);
+        evidenceChars += resultChars;
+      }
 
       if (formattedResults.length === 0) {
         return [
@@ -204,7 +303,13 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
           (result, index) =>
             `File: ${result.filename}${
               fileCitations ? `\nAnchor: \\ue202turn0file${index} (${result.filename})` : ''
-            }\nRelevance: ${(1.0 - result.distance).toFixed(4)}\nContent: ${result.content}\n`,
+            }\nRelevance: ${(1.0 - result.distance).toFixed(4)}\n${
+              typeof result.sectionPath === 'string' && result.sectionPath.length > 0
+                ? `Section: ${result.sectionPath}\n`
+                : ''
+            }Content: ${result.content}${(result.adjacent ?? [])
+              .map((text) => `\nAdjacent context (surrounding passage, same file): ${text}`)
+              .join('')}\n`,
         )
         .join('\n---\n');
 
@@ -221,6 +326,9 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
             (acc, page) => ({ ...acc, [page]: 1.0 - result.distance }),
             {},
           ),
+          ...(typeof result.sectionPath === 'string' && result.sectionPath.length > 0
+            ? { sectionPath: result.sectionPath }
+            : {}),
           metadata: result.processingMode
             ? {
                 processingMode: result.processingMode,
@@ -244,6 +352,8 @@ Use the EXACT anchor markers shown below (copy them verbatim) immediately after 
 - File citation: "The document.pdf states that... \\ue202turn0file0"  
 - Page reference: "According to report.docx... \\ue202turn0file1"
 - Multi-file: "Multiple sources confirm... \\ue200\\ue202turn0file0\\ue202turn0file1\\ue201"
+
+**EVIDENCE-BOUND ANSWERS:** Answer strictly from the excerpts this tool returns — they are the complete evidence available for the files. If the excerpts do not contain the answer, say so explicitly and state what is missing; never invent clauses, amounts, dates, page numbers, or other details that are not present in the returned content.
 
 **CRITICAL:** Output these escape sequences EXACTLY as shown (e.g., \\ue202turn0file0). Do NOT substitute with other characters like † or similar symbols.
 **ALWAYS mention the filename in your text before the citation marker. NEVER use markdown links or footnotes.**`

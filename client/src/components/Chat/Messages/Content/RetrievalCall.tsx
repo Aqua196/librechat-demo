@@ -23,6 +23,7 @@ interface FileSource {
   fileBytes?: number;
   processingMode?: string;
   processingLabel?: string;
+  sectionPath?: string;
   metadata?: Record<string, unknown>;
 }
 
@@ -53,6 +54,9 @@ function extractFileSources(attachments?: TAttachment[]): FileSource[] {
         existing.pages = mergedPages;
         existing.relevance = Math.max(existing.relevance, source.relevance || 0);
         existing.pageRelevance = { ...existing.pageRelevance, ...source.pageRelevance };
+        existing.sectionPath =
+          existing.sectionPath ??
+          (source.sectionPath || (meta?.sectionPath as string) || undefined);
         if (source.content && existing.content) {
           existing.content += '\n\n' + source.content;
         } else if (source.content) {
@@ -70,6 +74,7 @@ function extractFileSources(attachments?: TAttachment[]): FileSource[] {
           fileBytes: (meta?.fileBytes as number) || undefined,
           processingMode: (meta?.processingMode as string) || undefined,
           processingLabel: (meta?.processingLabel as string) || undefined,
+          sectionPath: (source.sectionPath as string) || (meta?.sectionPath as string) || undefined,
           metadata: meta,
         });
       }
@@ -108,6 +113,7 @@ function extractRawFileSources(attachments?: TAttachment[]): FileSource[] {
         fileBytes: (meta?.fileBytes as number) || undefined,
         processingMode: (meta?.processingMode as string) || undefined,
         processingLabel: (meta?.processingLabel as string) || undefined,
+        sectionPath: (source.sectionPath as string) || (meta?.sectionPath as string) || undefined,
         metadata: meta,
       });
     }
@@ -133,6 +139,7 @@ interface DisplayResult {
   fileBytes?: number;
   processingMode?: string;
   processingLabel?: string;
+  sectionPath?: string;
 }
 
 interface FileMatch {
@@ -142,6 +149,7 @@ interface FileMatch {
   fileBytes?: number;
   processingMode?: string;
   processingLabel?: string;
+  sectionPath?: string;
   pages?: number[];
   pageRelevance?: Record<number, number>;
 }
@@ -189,6 +197,7 @@ function buildFileLookup(
       fileBytes: source.fileBytes,
       processingMode: source.processingMode,
       processingLabel: source.processingLabel,
+      sectionPath: source.sectionPath,
       pages: source.pages,
       pageRelevance: source.pageRelevance,
     });
@@ -233,6 +242,7 @@ function mergeRetrievalResults(
       fileBytes: source.fileBytes,
       processingMode: source.processingMode,
       processingLabel: source.processingLabel,
+      sectionPath: source.sectionPath,
     }));
   }
 
@@ -257,6 +267,7 @@ function mergeRetrievalResults(
       fileBytes: match?.fileBytes,
       processingMode: match?.processingMode,
       processingLabel: match?.processingLabel,
+      sectionPath: chunkMatch?.sectionPath,
       pages: chunkMatch?.pages ?? match?.pages,
       pageRelevance: chunkMatch?.pageRelevance ?? match?.pageRelevance,
     };
@@ -279,6 +290,11 @@ function parseRetrievalOutput(raw: string): ParsedResult[] {
     let inContent = false;
 
     for (const line of trimmed.split('\n')) {
+      // Adjacent-context lines trail the evidence block; they annotate the
+      // hit rather than form part of its snippet.
+      if (line.startsWith('Adjacent context')) {
+        break;
+      }
       if (inContent) {
         contentLines.push(line);
         continue;
@@ -535,6 +551,11 @@ export default function RetrievalCall({
                     />
                     {item.content && (
                       <div className="border-t border-border-light px-3 py-3">
+                        {item.sectionPath && (
+                          <div className="mb-1.5 truncate text-[11px] text-text-secondary">
+                            {localize('com_ui_section', { path: item.sectionPath })}
+                          </div>
+                        )}
                         <OutputRenderer text={item.content} />
                       </div>
                     )}
