@@ -71,6 +71,7 @@ const primeFiles = async (options) => {
       file_id: file.file_id,
       filename: file.filename,
       fromAgent: agentResourceIds.has(file.file_id),
+      metadata: file.metadata,
     });
   }
 
@@ -143,16 +144,51 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
         return ['No results found or errors occurred while searching the files.', undefined];
       }
 
-      const formattedResults = validResults
-        .flatMap((result, fileIndex) =>
-          result.data.map(([docInfo, distance]) => ({
-            filename: docInfo.metadata.source.split('/').pop(),
-            content: docInfo.page_content,
-            distance,
-            file_id: files[fileIndex]?.file_id,
-            page: docInfo.metadata.page || null,
-          })),
-        )
+      // digest -> 0-based page indices, built from each file's ingest-time
+      // metadata.rag chunk map (fixture uploads carry real page indices;
+      // native PDFs carry the loader's own page field).
+      const pageIndexMaps = files.map((file) => {
+        const chunks = file?.metadata?.rag?.chunks;
+        if (!Array.isArray(chunks) || chunks.length === 0) {
+          return null;
+        }
+        const map = new Map();
+        for (const chunk of chunks) {
+          if (typeof chunk?.digest === 'string') {
+            map.set(chunk.digest, chunk.pageIndices ?? []);
+          }
+        }
+        return map;
+      });
+
+      // Results stay index-aligned with `files` (failed queries are null and
+      // skipped here), so metadata lookup is always against the right file.
+      const formattedResults = results
+        .flatMap((result, fileIndex) => {
+          if (result === null) {
+            return [];
+          }
+          const file = files[fileIndex];
+          const pageIndexMap = pageIndexMaps[fileIndex];
+          return result.data.map(([docInfo, distance]) => {
+            const digest = docInfo?.metadata?.digest;
+            let pageIndices = typeof digest === 'string' ? pageIndexMap?.get(digest) : undefined;
+            if (pageIndices == null) {
+              const nativePage = docInfo?.metadata?.page;
+              pageIndices = typeof nativePage === 'number' ? [nativePage] : [];
+            }
+            return {
+              filename: file?.filename ?? docInfo?.metadata?.source?.split('/').pop() ?? 'unknown',
+              content: docInfo.page_content,
+              distance,
+              file_id: file?.file_id,
+              // Internal pageIndex is 0-based; display pages shift +1.
+              pageIndices,
+              processingMode: file?.metadata?.rag?.mode,
+              processingLabel: file?.metadata?.rag?.label,
+            };
+          });
+        })
         .sort((a, b) => a.distance - b.distance)
         .slice(0, 10);
 
@@ -172,15 +208,27 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
         )
         .join('\n---\n');
 
-      const sources = formattedResults.map((result) => ({
-        type: 'file',
-        fileId: result.file_id,
-        content: result.content,
-        fileName: result.filename,
-        relevance: 1.0 - result.distance,
-        pages: result.page ? [result.page] : [],
-        pageRelevance: result.page ? { [result.page]: 1.0 - result.distance } : {},
-      }));
+      const sources = formattedResults.map((result) => {
+        const displayPages = result.pageIndices.map((pageIndex) => pageIndex + 1);
+        return {
+          type: 'file',
+          fileId: result.file_id,
+          content: result.content,
+          fileName: result.filename,
+          relevance: 1.0 - result.distance,
+          pages: displayPages,
+          pageRelevance: displayPages.reduce(
+            (acc, page) => ({ ...acc, [page]: 1.0 - result.distance }),
+            {},
+          ),
+          metadata: result.processingMode
+            ? {
+                processingMode: result.processingMode,
+                processingLabel: result.processingLabel,
+              }
+            : undefined,
+        };
+      });
 
       return [formattedString, { [Tools.file_search]: { sources, fileCitations } }];
     },

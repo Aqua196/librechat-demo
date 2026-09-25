@@ -21,6 +21,8 @@ interface FileSource {
   pageRelevance: Record<number, number>;
   fileType?: string;
   fileBytes?: number;
+  processingMode?: string;
+  processingLabel?: string;
   metadata?: Record<string, unknown>;
 }
 
@@ -66,6 +68,8 @@ function extractFileSources(attachments?: TAttachment[]): FileSource[] {
           pageRelevance: source.pageRelevance || {},
           fileType: (meta?.fileType as string) || undefined,
           fileBytes: (meta?.fileBytes as number) || undefined,
+          processingMode: (meta?.processingMode as string) || undefined,
+          processingLabel: (meta?.processingLabel as string) || undefined,
           metadata: meta,
         });
       }
@@ -90,6 +94,8 @@ interface DisplayResult {
   pageRelevance?: Record<number, number>;
   fileType?: string;
   fileBytes?: number;
+  processingMode?: string;
+  processingLabel?: string;
 }
 
 interface FileMatch {
@@ -97,6 +103,8 @@ interface FileMatch {
   fileName: string;
   fileType?: string;
   fileBytes?: number;
+  processingMode?: string;
+  processingLabel?: string;
 }
 
 function normalizeFilename(filename: string): string {
@@ -140,6 +148,8 @@ function buildFileLookup(
       fileName: source.fileName,
       fileType: source.fileType,
       fileBytes: source.fileBytes,
+      processingMode: source.processingMode,
+      processingLabel: source.processingLabel,
     });
   }
 
@@ -179,6 +189,8 @@ function mergeRetrievalResults(
       pageRelevance: source.pageRelevance,
       fileType: source.fileType,
       fileBytes: source.fileBytes,
+      processingMode: source.processingMode,
+      processingLabel: source.processingLabel,
     }));
   }
 
@@ -195,6 +207,8 @@ function mergeRetrievalResults(
       content: result.content,
       fileType: match?.fileType,
       fileBytes: match?.fileBytes,
+      processingMode: match?.processingMode,
+      processingLabel: match?.processingLabel,
     };
   });
 }
@@ -269,6 +283,7 @@ function FileHeader({
   pages,
   pageRelevance,
   fileType,
+  processingLabel,
   onOpenPreview,
 }: {
   fileName: string;
@@ -276,6 +291,7 @@ function FileHeader({
   pages?: number[];
   pageRelevance?: Record<number, number>;
   fileType?: string;
+  processingLabel?: string;
   onOpenPreview?: () => void;
 }) {
   const localize = useLocalize();
@@ -310,6 +326,11 @@ function FileHeader({
             {Math.round(relevance * 100)}%
           </span>
         </TooltipAnchor>
+      )}
+      {processingLabel && (
+        <span className="shrink-0 rounded border border-border-medium px-1.5 py-0.5 text-[11px] leading-none text-text-secondary">
+          {processingLabel}
+        </span>
       )}
       <span className="flex-1" />
       {sortedPages && sortedPages.length > 0 && (
@@ -458,6 +479,7 @@ export default function RetrievalCall({
                       pages={item.pages}
                       pageRelevance={item.pageRelevance}
                       fileType={item.fileType}
+                      processingLabel={item.processingLabel}
                       onOpenPreview={item.fileId ? () => openPreview(i) : undefined}
                     />
                     {item.content && (
