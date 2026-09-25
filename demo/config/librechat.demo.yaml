@@ -1,0 +1,18 @@
+version: 1.2.9
+cache: true
+
+endpoints:
+  custom:
+    - name: 'Ollama (Local)'
+      apiKey: 'ollama'
+      baseURL: 'http://localhost:11434/v1'
+      models:
+        default: ['qwen2.5:3b', 'qwen3:4b']
+        fetch: false
+      titleConvo: true
+      titleModel: 'qwen2.5:3b'
+      modelDisplayLabel: 'Ollama'
+
+interface:
+  fileSearch: true
+  prompts: true

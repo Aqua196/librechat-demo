@@ -1,0 +1,33 @@
+# Demo override: run app code from source on host; containers only provide infra.
+# Ports published so the host-run backend / host Ollama can reach them.
+services:
+  mongodb:
+    ports:
+      - "27017:27017"
+  vectordb:
+    ports:
+      - "5432:5432"
+  rag_api:
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - DB_HOST=vectordb
+      - DB_PORT=5432
+      - POSTGRES_DB=mydatabase
+      - POSTGRES_USER=myuser
+      - POSTGRES_PASSWORD=mypassword
+      - COLLECTION_NAME=LibreChat
+      - EMBEDDINGS_PROVIDER=ollama
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - EMBEDDINGS_MODEL=bge-m3
+      - CHUNK_SIZE=1500
+      - CHUNK_OVERLAP=190
+      - RAG_PORT=8000
+      - PDF_EXTRACT_IMAGES=0
+      - DEBUG_RAG_API=1
+      - CONSOLE_JSON=false
+  meilisearch:
+    ports:
+      - "7700:7700"
