@@ -393,7 +393,7 @@ const ChatForm = memo(function ChatForm({
               />
               <div className="mx-auto flex" />
               <TokenUsage index={index} conversation={conversation} isSubmitting={isSubmitting} />
-              <div className={`w-[160px] sm:w-[200px] ${isRTL ? 'ml-1' : 'mr-1'}`}>
+              <div className={`${isRTL ? 'ml-1' : 'mr-1'}`}>
                 <ModelSelector startupConfig={startupConfig} />
               </div>
               {SpeechToText && (
