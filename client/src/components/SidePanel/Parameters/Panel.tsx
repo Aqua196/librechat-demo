@@ -12,6 +12,7 @@ import {
 } from 'librechat-data-provider';
 import type { TPreset } from 'librechat-data-provider';
 import { SaveAsPresetDialog } from '~/components/Endpoints';
+import { QUICK_SETTING_KEYS } from '~/components/Chat/Input/QuickSettings';
 import { useSetIndexOptions, useLocalize } from '~/hooks';
 import { useGetEndpointsQuery } from '~/data-provider';
 import { componentMapping } from './components';
@@ -155,7 +156,7 @@ export default function Parameters() {
         {/* Below is an example of an applied dynamic setting, each be contained by a div with the column span specified */}
         {parameters.map((setting) => {
           const Component = componentMapping[setting.component];
-          if (!Component) {
+          if (!Component || QUICK_SETTING_KEYS.has(setting.key)) {
             return null;
           }
           const { key, default: defaultValue, ...rest } = setting;

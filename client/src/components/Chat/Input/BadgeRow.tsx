@@ -20,6 +20,7 @@ import ToolDialogs from './ToolDialogs';
 import FileSearch from './FileSearch';
 import Artifacts from './Artifacts';
 import MCPSelect from './MCPSelect';
+import QuickSettings from './QuickSettings';
 import WebSearch from './WebSearch';
 import Skills from './Skills';
 import store from '~/store';
@@ -377,6 +378,7 @@ function BadgeRow({
             <Skills />
             <Artifacts />
             <MCPSelect />
+            <QuickSettings />
           </>
         )}
         {ghostBadge && (

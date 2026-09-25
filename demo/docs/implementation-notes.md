@@ -6,7 +6,7 @@
 
 | 层 | 位置 | 行为 |
 |---|---|---|
-| 前端控件 | `client/.../ModelParams` 面板（`AutoMaxContext` 旁的 DynamicSetting）+ `useSetIndexOptions` 提交映射 | 原生 Slider，1–5 步进，当前档名实时显示；en locale 键 `com_ui_autonomy*` 中文文案 |
+| 前端控件 | 输入区 `Chat/Input/QuickSettings.tsx`（BadgeRow 中的「常用参数」弹层，复用 Dynamic* 控件 + `useSetIndexOptions`；`autonomyLevel`/`reasoning_effort`/`maxContextTokens` 从 SidePanel/Parameters 渲染层过滤，面板只留高级项） | 原生 Slider，1–5 步进，当前档名实时显示；en locale 键 `com_ui_autonomy*` 中文文案 |
 | 契约 | `packages/data-schemas/src/schemas/compact.ts` 等 presetSchema/convoSchema | `autonomyLevel: int, 1..5, default 3`；非法值 `normalizeAutonomyLevel`→3 |
 | 持久化 | convo mongoose schema `schema/defaults.ts` + saveConvo `$set` 透传 | 随会话存取；换模型/刷新保留；不新增表/事件源 |
 | 服务端注入 | `packages/api/src/agents/autonomy.ts` + `initialize.ts`（extractLibreChatParams → `appendAdditionalInstructions`） | 档 1/2/4/5 → `AUTONOMY_INSTRUCTIONS[level]` + `AUTONOMY_SHARED_CONSTRAINT` 追加进 `agent.additional_instructions`；档 3 → `null` 不追加；不碰 system prompt/tools/temperature |
