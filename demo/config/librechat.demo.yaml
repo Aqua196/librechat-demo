@@ -7,10 +7,10 @@ endpoints:
       apiKey: 'ollama'
       baseURL: 'http://localhost:11435/v1'
       models:
-        default: ['qwen2.5:3b', 'qwen3:4b']
+        default: ['qwen2.5:3b-32k', 'qwen2.5:3b', 'qwen3:4b']
         fetch: true
       titleConvo: true
-      titleModel: 'qwen2.5:3b'
+      titleModel: 'qwen2.5:3b-32k'
       modelDisplayLabel: 'Ollama'
 
 interface:

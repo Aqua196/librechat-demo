@@ -41,6 +41,7 @@
 8. 证据约束弱 → fileCitations 工具描述加"只按片段作答、缺证据明说、禁编条款/金额/页码"（B）。
 9. "相关度"文案易误读为置信度 → 改"片段相似度"（B）。
 10. embedding 配置变更混向量风险 → indexVersion 指纹+compatibleFiles 过滤（主）。
+11. **Ollama 上下文窗口截断**：默认 num_ctx≈2048，超出部分被静默左截断——实测放在 system 消息里的 secret 整个丢失（prompt_tokens 计 2050）。LibreChat 侧 ~30k 的裁剪预算因此形同虚设：真正瓶颈在 Ollama。修复：`ollama create qwen2.5:3b-32k`（num_ctx 32768，实测 ≥9.8k 输入全进入，有效窗口≈num_ctx 一半），yaml 默认模型切换为该变体。
 
 ## 评测（独立 Agent C，黑盒）
 

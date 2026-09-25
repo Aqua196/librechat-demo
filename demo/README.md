@@ -26,6 +26,9 @@
 - Ollama ≥ 0.6（宿主机），模型：`ollama pull qwen2.5:3b && ollama pull bge-m3`
   - **必须**让 Ollama 监听 `0.0.0.0`，否则 rag_api 容器够不到向量服务：
     `systemctl edit ollama` → `[Service]\nEnvironment="OLLAMA_HOST=0.0.0.0"` → `systemctl restart ollama`
+  - **上下文窗口**：Ollama 默认 num_ctx ≈2048，超长 prompt 会被静默左截断（连 system/RAG 证据一起丢）。演示模型用 `qwen2.5:3b-32k` 变体扩大窗口：
+    `printf 'FROM qwen2.5:3b\nPARAMETER num_ctx 32768\n' > /tmp/Modelfile && ollama create qwen2.5:3b-32k -f /tmp/Modelfile`
+    实测有效输入窗口约为 num_ctx 一半（32768 时 ≥9.8k tokens 全进入）。
 
 ## 启动
 
@@ -49,7 +52,7 @@ npm run backend         # http://localhost:3080
 ## 演示复现
 
 1. 注册/登录（演示账号 `demo@example.com`，密码见 `demo/.env.example` 注释；首次需自行注册后把 `users` 集合里 `emailVerified` 置 true）。
-2. 模型切到 `Ollama (Local)` → `qwen2.5:3b`。
+2. 模型切到 `Ollama (Local)` → `qwen2.5:3b-32k`（默认列表首项；32k 上下文窗口变体）。
 3. 输入框下方点「常用参数」弹层，把「自主发挥」拖至「主动」——刷新会话仍在（按会话持久化）。
 4. 回「模型默认」，点输入框附件按钮上传 `demo/assets/starbridge-device-booking-demo.pdf`。
 5. 提问 **「预约开始后多久没签到会被释放？」** → 回答 **17 分钟**，工具调用展开可见来源卡片（文件名/相关度/处理方式徽标/Pages 行）。
