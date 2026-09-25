@@ -12,9 +12,9 @@
        └─ ② uploadVectors → packages/api::embedFileForRag
             ├─ resolveOcrDocument:
             │    └─ fixtureOcrSource.match = sha256(upload) === fixture.sourceSha256 ?
-            │       YES → fixture 路径：逐页 markdown 分块 → buildEmbedText
-            │              → POST /embed（text/plain，内容为拼接文本，非原 PDF）
-            │              → GET /documents?ids=<file_id> 读回 → 按 digest 对齐 pageIndex
+            │       YES → fixture 路径：prepareOcrChunks 按页分块（不跨页）
+            │              → 每个块单独 POST /embed（text/plain，同 file_id 追加写入）
+            │              → GET /documents?ids=<file_id> 读回 → 按文本归属对齐 pageIndex
             │       NO  → 原生路径：POST /embed 原始文件流
             │              → PDF → GET /documents 读回（保留 loader 的 metadata.page）
             │              → 全文 0 字符 → 回滚删除 + 报"暂不支持"（不静默返回空）
