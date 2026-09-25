@@ -26,6 +26,8 @@ export interface PageSpan {
 interface MarkdownBlock {
   kind: 'heading' | 'paragraph' | 'table';
   text: string;
+  /** ATX heading depth (`#` = 1, `##` = 2, …) for heading blocks. */
+  level?: number;
 }
 
 const HEADING_RE = /^#{1,6}\s/;
@@ -56,7 +58,8 @@ export const splitMarkdownBlocks = (markdown: string): MarkdownBlock[] => {
     }
     if (HEADING_RE.test(line)) {
       flushParagraph();
-      blocks.push({ kind: 'heading', text: line.trim() });
+      const level = line.match(/^#+/)?.[0].length ?? 1;
+      blocks.push({ kind: 'heading', text: line.trim(), level });
       continue;
     }
     if (TABLE_ROW_RE.test(line)) {
@@ -116,6 +119,25 @@ const chunkTextOf = (blocks: MarkdownBlock[]): string =>
 const hasContentBlock = (blocks: MarkdownBlock[]): boolean =>
   blocks.some((block) => block.kind !== 'heading');
 
+interface SectionFrame {
+  level: number;
+  text: string;
+}
+
+const headingTextOf = (block: MarkdownBlock): string => block.text.replace(/^#+\s*/, '');
+
+/** Applies a heading to the running trail: deeper-or-equal frames pop, then push. */
+const applyHeading = (sections: SectionFrame[], block: MarkdownBlock): void => {
+  const level = block.level ?? 1;
+  while (sections.length > 0 && sections[sections.length - 1].level >= level) {
+    sections.pop();
+  }
+  sections.push({ level, text: headingTextOf(block) });
+};
+
+const sectionPathOf = (sections: SectionFrame[]): string | undefined =>
+  sections.length > 0 ? sections.map((frame) => frame.text).join(' > ') : undefined;
+
 /**
  * Turns a normalized OCR document into embedding chunks. Chunking happens
  * inside each page only — a chunk never spans pages, so every chunk carries
@@ -129,6 +151,7 @@ export const prepareOcrChunks = (
 ): PreparedChunk[] => {
   const chunks: PreparedChunk[] = [];
   const sortedPages = [...doc.pages].sort((a, b) => a.pageIndex - b.pageIndex);
+  const sections: SectionFrame[] = [];
 
   for (const page of sortedPages) {
     const blocks = splitMarkdownBlocks(page.markdown);
@@ -167,10 +190,16 @@ export const prepareOcrChunks = (
     flush();
 
     pageChunks.forEach((chunkBlocks, index) => {
+      for (const block of chunkBlocks) {
+        if (block.kind === 'heading') {
+          applyHeading(sections, block);
+        }
+      }
       chunks.push({
         chunkId: `${doc.documentId}:p${page.pageIndex}:c${index}`,
         text: chunkTextOf(chunkBlocks),
         pageIndex: page.pageIndex,
+        sectionPath: sectionPathOf(sections),
       });
     });
   }
