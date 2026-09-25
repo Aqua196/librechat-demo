@@ -51,8 +51,7 @@ const toNormalizedDocument = (
     typeof input.documentId === 'string' && input.documentId.length > 0
       ? input.documentId
       : `pair:${sha256.slice(0, 16)}`;
-  const title =
-    typeof input.title === 'string' && input.title.length > 0 ? input.title : fileName;
+  const title = typeof input.title === 'string' && input.title.length > 0 ? input.title : fileName;
 
   if (Array.isArray(input.pages) && input.pages.length > 0 && input.pages.every(isValidPage)) {
     return {
