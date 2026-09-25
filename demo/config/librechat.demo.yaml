@@ -13,6 +13,11 @@ endpoints:
       titleModel: 'qwen2.5:3b-32k'
       modelDisplayLabel: 'Ollama'
 
+summarization:
+  enabled: true
+  reserveRatio: 0.2
+  maxSummaryTokens: 1024
+
 interface:
   fileSearch: true
   prompts: true
