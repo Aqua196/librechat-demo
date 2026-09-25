@@ -155,6 +155,26 @@ export const librechat = {
     component: 'input',
     columnSpan: 2,
   } as const,
+  autonomyLevel: {
+    key: 'autonomyLevel',
+    label: 'com_ui_autonomy',
+    labelCode: true,
+    description: 'com_ui_autonomy_desc',
+    descriptionCode: true,
+    type: 'enum',
+    default: 3,
+    component: 'slider',
+    options: [1, 2, 3, 4, 5],
+    enumMappings: {
+      1: 'com_ui_autonomy_1',
+      2: 'com_ui_autonomy_2',
+      3: 'com_ui_autonomy_3',
+      4: 'com_ui_autonomy_4',
+      5: 'com_ui_autonomy_5',
+    },
+    optionType: 'conversation',
+    columnSpan: 2,
+  } as const,
 };
 
 const openAIParams: Record<string, SettingDefinition> = {
@@ -795,6 +815,7 @@ const googleConfig: SettingsConfiguration = [
   google.web_search,
   google.url_context,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const googleCol1: SettingsConfiguration = [
@@ -816,6 +837,7 @@ const googleCol2: SettingsConfiguration = [
   google.web_search,
   google.url_context,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const openAI: SettingsConfiguration = [
@@ -837,6 +859,7 @@ const openAI: SettingsConfiguration = [
   openAIParams.verbosity,
   openAIParams.disableStreaming,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const openRouter: SettingsConfiguration = [
@@ -868,6 +891,7 @@ const openAICol2: SettingsConfiguration = [
   openAIParams.web_search,
   openAIParams.disableStreaming,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const anthropicConfig: SettingsConfiguration = [
@@ -887,6 +911,7 @@ const anthropicConfig: SettingsConfiguration = [
   anthropic.thinkingDisplay,
   anthropic.web_search,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const anthropicCol1: SettingsConfiguration = [
@@ -910,6 +935,7 @@ const anthropicCol2: SettingsConfiguration = [
   anthropic.thinkingDisplay,
   anthropic.web_search,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const bedrockAnthropic: SettingsConfiguration = [
@@ -930,6 +956,7 @@ const bedrockAnthropic: SettingsConfiguration = [
   anthropic.effort,
   anthropic.thinkingDisplay,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const bedrockMistral: SettingsConfiguration = [
@@ -942,6 +969,7 @@ const bedrockMistral: SettingsConfiguration = [
   librechat.resendFiles,
   bedrock.region,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const bedrockCohere: SettingsConfiguration = [
@@ -954,6 +982,7 @@ const bedrockCohere: SettingsConfiguration = [
   librechat.resendFiles,
   bedrock.region,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const bedrockGeneral: SettingsConfiguration = [
@@ -967,6 +996,7 @@ const bedrockGeneral: SettingsConfiguration = [
   bedrock.promptCache,
   bedrock.promptCacheTtl,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const bedrockAnthropicCol1: SettingsConfiguration = [
@@ -991,6 +1021,7 @@ const bedrockAnthropicCol2: SettingsConfiguration = [
   anthropic.effort,
   anthropic.thinkingDisplay,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const bedrockMistralCol1: SettingsConfiguration = [
@@ -1007,6 +1038,7 @@ const bedrockMistralCol2: SettingsConfiguration = [
   librechat.resendFiles,
   bedrock.region,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const bedrockCohereCol1: SettingsConfiguration = [
@@ -1023,6 +1055,7 @@ const bedrockCohereCol2: SettingsConfiguration = [
   librechat.resendFiles,
   bedrock.region,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const bedrockGeneralCol1: SettingsConfiguration = [
@@ -1040,6 +1073,7 @@ const bedrockGeneralCol2: SettingsConfiguration = [
   bedrock.promptCache,
   bedrock.promptCacheTtl,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const bedrockZAI: SettingsConfiguration = [
@@ -1052,6 +1086,7 @@ const bedrockZAI: SettingsConfiguration = [
   bedrock.region,
   bedrock.reasoning_effort,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const bedrockZAICol1: SettingsConfiguration = [
@@ -1068,6 +1103,7 @@ const bedrockZAICol2: SettingsConfiguration = [
   bedrock.region,
   bedrock.reasoning_effort,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const bedrockMoonshot: SettingsConfiguration = [
@@ -1084,6 +1120,7 @@ const bedrockMoonshot: SettingsConfiguration = [
   bedrock.region,
   bedrock.reasoning_effort,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 const bedrockMoonshotCol1: SettingsConfiguration = [
@@ -1104,6 +1141,7 @@ const bedrockMoonshotCol2: SettingsConfiguration = [
   bedrock.region,
   bedrock.reasoning_effort,
   librechat.fileTokenLimit,
+  librechat.autonomyLevel,
 ];
 
 export const paramSettings: Record<string, SettingsConfiguration | undefined> = {

@@ -242,6 +242,7 @@ export const bedrockInputSchema = s.tConversationSchema
     maxOutputTokens: true,
     maxContextTokens: true,
     artifacts: true,
+    autonomyLevel: true,
     /* Bedrock params; optionType: 'model' */
     region: true,
     system: true,

@@ -51,6 +51,7 @@ export interface IConversation extends Document {
   reasoning_effort?: string;
   reasoning_summary?: string;
   verbosity?: string;
+  autonomyLevel?: number;
   useResponsesApi?: boolean;
   web_search?: boolean;
   url_context?: boolean;

@@ -982,6 +982,8 @@ export const tConversationSchema = z.object({
   isTemporary: z.boolean().optional(),
   /* file token limits */
   fileTokenLimit: coerceNumber.optional(),
+  /* autonomy: discrete 1-5 preference resolved server-side into instructions */
+  autonomyLevel: z.number().int().min(1).max(5).optional(),
   /** @deprecated */
   resendImages: z.boolean().optional(),
   /** @deprecated Prefer `modelLabel` over `chatGptLabel` */
@@ -1103,6 +1105,8 @@ export const tQueryParamsSchema = tConversationSchema
     instructions: true,
     /** @endpoints openAI, google, anthropic */
     fileTokenLimit: true,
+    /** @endpoints openAI, custom, azureOpenAI, google, anthropic, bedrock, agents */
+    autonomyLevel: true,
   })
   .merge(
     z.object({
@@ -1195,6 +1199,7 @@ export const googleBaseSchema = tConversationSchema.pick({
   greeting: true,
   spec: true,
   maxContextTokens: true,
+  autonomyLevel: true,
 });
 
 export const googleSchema = googleBaseSchema
@@ -1316,6 +1321,7 @@ export const agentsBaseSchema = tConversationSchema.pick({
   iconURL: true,
   greeting: true,
   maxContextTokens: true,
+  autonomyLevel: true,
 });
 
 export const agentsSchema = agentsBaseSchema
@@ -1380,6 +1386,7 @@ export const openAIBaseSchema = tConversationSchema.pick({
   web_search: true,
   disableStreaming: true,
   fileTokenLimit: true,
+  autonomyLevel: true,
 });
 
 export const openAISchema = openAIBaseSchema
@@ -1436,6 +1443,7 @@ export const anthropicBaseSchema = tConversationSchema.pick({
   fileTokenLimit: true,
   stop: true,
   stream: true,
+  autonomyLevel: true,
 });
 
 export const anthropicSchema = anthropicBaseSchema
@@ -1463,6 +1471,7 @@ export const compactAgentsBaseSchema = tConversationSchema.pick({
   agent_id: true,
   instructions: true,
   additional_instructions: true,
+  autonomyLevel: true,
 });
 
 export const compactAgentsSchema = compactAgentsBaseSchema

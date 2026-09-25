@@ -187,6 +187,10 @@ export const conversationPreset: {
   verbosity: {
     type: StringConstructor;
   };
+  /** Conversation-level autonomy preference (1-5), resolved server-side */
+  autonomyLevel: {
+    type: NumberConstructor;
+  };
 } = {
   endpoint: {
     type: String,
@@ -352,5 +356,9 @@ export const conversationPreset: {
   /** Verbosity control */
   verbosity: {
     type: String,
+  },
+  /** Conversation-level autonomy preference (1-5), resolved server-side */
+  autonomyLevel: {
+    type: Number,
   },
 };

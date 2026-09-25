@@ -56,7 +56,7 @@ export interface SettingDefinition {
   default?: number | boolean | string | string[];
   showLabel?: boolean;
   showDefault?: boolean;
-  options?: string[];
+  options?: readonly (string | number)[];
   range?: SettingRange;
   enumMappings?: Record<string, number | boolean | string>;
   component: ComponentType;
