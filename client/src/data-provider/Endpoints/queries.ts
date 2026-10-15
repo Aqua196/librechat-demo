@@ -23,6 +23,31 @@ export const useGetEndpointsQuery = <TData = t.TEndpointsConfig>(
   );
 };
 
+export const useGetCapabilitiesQuery = (
+  endpoint: string | undefined,
+  model: string | undefined,
+  config?: UseQueryOptions<t.TModelCapabilities>,
+): QueryObserverResult<t.TModelCapabilities> => {
+  const queriesEnabled = useRecoilValue<boolean>(store.queriesEnabled);
+  return useQuery<t.TModelCapabilities>(
+    [QueryKeys.capabilities, endpoint, model],
+    () => dataService.getCapabilities(endpoint ?? '', model ?? ''),
+    {
+      staleTime: 10 * 60 * 1000,
+      refetchOnWindowFocus: false,
+      retry: false,
+      ...config,
+      enabled:
+        (config?.enabled ?? true) === true &&
+        queriesEnabled &&
+        endpoint != null &&
+        endpoint !== '' &&
+        model != null &&
+        model !== '',
+    },
+  );
+};
+
 export const useTokenConfigQuery = (
   config?: UseQueryOptions<t.TTokenConfigMap>,
 ): QueryObserverResult<t.TTokenConfigMap> => {

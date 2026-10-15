@@ -14,6 +14,7 @@ export enum QueryKeys {
   balance = 'balance',
   endpoints = 'endpoints',
   tokenConfig = 'tokenConfig',
+  capabilities = 'capabilities',
   contextProjection = 'contextProjection',
   presets = 'presets',
   searchResults = 'searchResults',

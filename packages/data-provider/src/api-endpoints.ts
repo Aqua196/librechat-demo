@@ -159,6 +159,9 @@ export const aiEndpoints = () => `${BASE_URL}/api/endpoints`;
 
 export const tokenConfig = () => `${BASE_URL}/api/endpoints/token-config`;
 
+export const capabilities = (endpoint: string, model: string) =>
+  `${BASE_URL}/api/capabilities?endpoint=${encodeURIComponent(endpoint)}&model=${encodeURIComponent(model)}`;
+
 export const contextProjection = () => `${BASE_URL}/api/endpoints/context-projection`;
 
 export const models = () => `${BASE_URL}/api/models`;

@@ -1,4 +1,4 @@
-import React, { memo, useMemo, useState, useEffect } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import keyBy from 'lodash/keyBy';
 import * as Ariakit from '@ariakit/react';
 import { SlidersHorizontal } from 'lucide-react';
@@ -7,11 +7,14 @@ import {
   getSettingsKeys,
   getEndpointField,
   applyModelAwareDefaults,
+  ReasoningControl,
+  ReasoningSupport,
+  ReasoningEffort,
 } from 'librechat-data-provider';
-import type { SettingDefinition } from 'librechat-data-provider';
+import type { SettingDefinition, TSetOption } from 'librechat-data-provider';
 import { componentMapping } from '~/components/SidePanel/Parameters/components';
+import { useGetCapabilitiesQuery, useGetEndpointsQuery } from '~/data-provider';
 import { useSetIndexOptions, useLocalize } from '~/hooks';
-import { useGetEndpointsQuery } from '~/data-provider';
 import { useChatContext } from '~/Providers';
 
 export const QUICK_SETTING_KEYS = new Set([
@@ -39,8 +42,8 @@ function useAutonomyPersistence() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation?.endpoint, conversation?.model]);
 
-  return useMemo(() => {
-    return (key: string) => (value: unknown) => {
+  return useMemo((): TSetOption => {
+    return (key) => (value) => {
       if (key === 'autonomyLevel') {
         if (value == null || value === '') {
           localStorage.removeItem(AUTONOMY_STORAGE_KEY);
@@ -58,6 +61,7 @@ function useAutonomyPersistence() {
 export function QuickSettingsItems() {
   const { conversation } = useChatContext();
   const setOption = useAutonomyPersistence();
+  const localize = useLocalize();
   const { data: endpointsConfig = {} } = useGetEndpointsQuery();
   const provider = conversation?.endpoint ?? '';
   const model = conversation?.model ?? '';
@@ -66,6 +70,45 @@ export function QuickSettingsItems() {
     () => getEndpointField(endpointsConfig, conversation?.endpoint, 'type'),
     [conversation?.endpoint, endpointsConfig],
   );
+
+  /* Capability descriptor, probed server-side via trusted endpoint config.
+   * Only custom endpoints (e.g. Ollama) have a probe today. */
+  const { data: capabilities } = useGetCapabilitiesQuery(
+    endpointType === 'custom' ? provider : undefined,
+    model || undefined,
+  );
+  const reasoning = capabilities?.reasoning;
+
+  /* Model switch: reset reasoning to the model default and drop stale
+   * advanced overrides. Autonomy/files/context budget are untouched. */
+  const previousModel = useRef(model);
+  useEffect(() => {
+    if (previousModel.current === model) {
+      return;
+    }
+    previousModel.current = model;
+    if (conversation?.reasoning_effort != null) {
+      setOption('reasoning_effort')(ReasoningEffort.unset);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [model]);
+
+  /* Clear a stale reasoning override once the descriptor resolves it invalid
+   * (unsupported, fixed, or a value outside the allowed scale). */
+  useEffect(() => {
+    const effort = conversation?.reasoning_effort;
+    if (reasoning == null || effort == null || effort === '') {
+      return;
+    }
+    const allowed =
+      reasoning.support === ReasoningSupport.supported &&
+      reasoning.control === ReasoningControl.slider &&
+      (reasoning.allowedValues == null || reasoning.allowedValues.includes(effort));
+    if (!allowed) {
+      setOption('reasoning_effort')(ReasoningEffort.unset);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reasoning, conversation?.reasoning_effort]);
 
   const quickSettings = useMemo((): SettingDefinition[] => {
     const customParams = endpointsConfig[provider]?.customParams ?? {};
@@ -78,12 +121,34 @@ export function QuickSettingsItems() {
       overriddenEndpointKey,
       model,
     );
-    return modelAwareParams.map(
-      (param) => (overriddenParamsMap[param.key] as SettingDefinition) ?? param,
+    return (
+      modelAwareParams
+        .map((param) => (overriddenParamsMap[param.key] as SettingDefinition) ?? param)
+        /* Descriptor-driven honesty: hide the reasoning control unless the
+         * descriptor exposes an adjustable scale. */
+        .filter(
+          (param) =>
+            param.key !== 'reasoning_effort' || reasoning?.control === ReasoningControl.slider,
+        )
+        .map((param) => {
+          if (
+            param.key === 'reasoning_effort' &&
+            reasoning?.allowedValues != null &&
+            param.type === 'enum'
+          ) {
+            return { ...param, options: reasoning.allowedValues };
+          }
+          return param;
+        })
     );
-  }, [endpointType, endpointsConfig, model, provider]);
+  }, [endpointType, endpointsConfig, model, provider, reasoning]);
 
-  if (quickSettings.length === 0) {
+  const reasoningHidden =
+    reasoning != null &&
+    reasoning.control === ReasoningControl.hidden &&
+    (reasoning.reason ?? '') !== '';
+
+  if (quickSettings.length === 0 && !reasoningHidden) {
     return null;
   }
 
@@ -106,6 +171,13 @@ export function QuickSettingsItems() {
           />
         );
       })}
+      {reasoningHidden && (
+        <div className="text-text-secondary text-xs" role="note">
+          {reasoning.reason?.includes('not adjustable')
+            ? localize('com_ui_reasoning_not_adjustable', { 0: model })
+            : reasoning.reason}
+        </div>
+      )}
     </>
   );
 }
