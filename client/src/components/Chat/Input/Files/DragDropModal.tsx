@@ -55,6 +55,10 @@ const DragDropModal = ({ onOptionSelect, setShowModal, files, isVisible }: DragD
     ephemeralAgent,
   );
 
+  /** Agent tool uploads only do something on the agents endpoint; hide them
+   * elsewhere to avoid dead switches. */
+  const isAgentsEndpoint = endpoint === EModelEndpoint.agents;
+
   const options = useMemo(() => {
     const _options: FileOption[] = [];
     let currentProvider = provider || endpoint;
@@ -116,14 +120,14 @@ const DragDropModal = ({ onOptionSelect, setShowModal, files, isVisible }: DragD
         condition: files.every((file) => getFileType(file)?.startsWith('image/')),
       });
     }
-    if (capabilities.fileSearchEnabled && fileSearchAllowedByAgent) {
+    if (isAgentsEndpoint && capabilities.fileSearchEnabled && fileSearchAllowedByAgent) {
       _options.push({
         label: localize('com_ui_upload_file_search'),
         value: EToolResources.file_search,
         icon: <FileSearch className="icon-md" />,
       });
     }
-    if (capabilities.codeEnabled && codeAllowedByAgent) {
+    if (isAgentsEndpoint && capabilities.codeEnabled && codeAllowedByAgent) {
       _options.push({
         label: localize('com_ui_upload_code_environment'),
         value: EToolResources.execute_code,
@@ -147,6 +151,7 @@ const DragDropModal = ({ onOptionSelect, setShowModal, files, isVisible }: DragD
     endpointType,
     capabilities,
     useResponsesApi,
+    isAgentsEndpoint,
     codeAllowedByAgent,
     fileSearchAllowedByAgent,
   ]);
@@ -168,7 +173,7 @@ const DragDropModal = ({ onOptionSelect, setShowModal, files, isVisible }: DragD
                   <button
                     key={index}
                     onClick={() => onOptionSelect(option.value)}
-                    className="flex items-center gap-2 rounded-lg p-2 hover:bg-surface-active-alt"
+                    className="hover:bg-surface-active-alt flex items-center gap-2 rounded-lg p-2"
                   >
                     {option.icon}
                     <span>{option.label}</span>

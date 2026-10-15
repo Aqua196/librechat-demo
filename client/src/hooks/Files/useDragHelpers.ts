@@ -107,8 +107,12 @@ export default function useDragHelpers() {
 
       const agentsConfig = endpointsConfig?.[EModelEndpoint.agents];
       const capabilities = agentsConfig?.capabilities ?? defaultAgentCapabilities;
-      const fileSearchEnabled = capabilities.includes(AgentCapabilities.file_search) === true;
-      const codeEnabled = capabilities.includes(AgentCapabilities.execute_code) === true;
+      /** Agent tool uploads only do something on the agents endpoint. */
+      const isAgentsEndpoint = currentEndpoint === EModelEndpoint.agents;
+      const fileSearchEnabled =
+        isAgentsEndpoint && capabilities.includes(AgentCapabilities.file_search) === true;
+      const codeEnabled =
+        isAgentsEndpoint && capabilities.includes(AgentCapabilities.execute_code) === true;
       const contextEnabled = capabilities.includes(AgentCapabilities.context) === true;
 
       let fileSearchAllowedByAgent = true;

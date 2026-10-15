@@ -114,6 +114,10 @@ const AttachFileMenu = ({
     ephemeralAgent,
   );
 
+  /** Agent tool uploads (file_search / code environment) only do something on
+   * the agents endpoint; hide them elsewhere to avoid dead switches. */
+  const isAgentsEndpoint = endpoint === EModelEndpoint.agents;
+
   const handleUploadClick = useCallback(
     (fileType?: FileUploadType) => {
       if (!inputRef.current) {
@@ -208,7 +212,7 @@ const AttachFileMenu = ({
         });
       }
 
-      if (capabilities.fileSearchEnabled && fileSearchAllowedByAgent) {
+      if (isAgentsEndpoint && capabilities.fileSearchEnabled && fileSearchAllowedByAgent) {
         items.push({
           label: localize('com_ui_upload_file_search'),
           onClick: () => {
@@ -223,7 +227,7 @@ const AttachFileMenu = ({
         });
       }
 
-      if (capabilities.codeEnabled && codeAllowedByAgent) {
+      if (isAgentsEndpoint && capabilities.codeEnabled && codeAllowedByAgent) {
         items.push({
           label: localize('com_ui_upload_code_environment'),
           onClick: () => {
@@ -268,6 +272,7 @@ const AttachFileMenu = ({
     handleUploadClick,
     setEphemeralAgent,
     sharePointEnabled,
+    isAgentsEndpoint,
     codeAllowedByAgent,
     fileSearchAllowedByAgent,
     setIsSharePointDialogOpen,
@@ -282,7 +287,7 @@ const AttachFileMenu = ({
           aria-label="Attach File Options"
           aria-keyshortcuts={uploadFileAriaKey}
           className={cn(
-            'flex size-9 items-center justify-center rounded-full p-1 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-opacity-50',
+            'hover:bg-surface-hover focus-visible:ring-primary focus-visible:ring-opacity-50 flex size-9 items-center justify-center rounded-full p-1 focus-visible:ring-2 focus-visible:outline-none',
             isPopoverActive && 'bg-surface-hover',
           )}
         >
