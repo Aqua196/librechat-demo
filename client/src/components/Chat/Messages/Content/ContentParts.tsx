@@ -7,12 +7,14 @@ import type {
   Agents,
 } from 'librechat-data-provider';
 import type { ToolCallGroupExpansionState } from './ToolCallGroup';
+import { useSearchResultsByTurn } from '~/hooks/Messages/useSearchResultsByTurn';
 import { ParallelContentRenderer, type PartWithIndex } from './ParallelContent';
 import { mapAttachments, groupSequentialToolCalls } from '~/utils';
 import { MessageContext, SearchContext } from '~/Providers';
 import PendingSkillCall from './Parts/PendingSkillCall';
 import { EditTextPart, EmptyText } from './Parts';
 import MemoryArtifacts from './MemoryArtifacts';
+import Sources from '~/components/Web/Sources';
 import ToolCallGroup from './ToolCallGroup';
 import Container from './Container';
 import Part from './Part';
@@ -304,6 +306,34 @@ const ContentParts = memo(function ContentParts({
     return result;
   }, [content]);
 
+  /**
+   * Source attachments not claimed by any tool_call part in this message's
+   * content (e.g. text-fallback document sources): render them as a Sources
+   * card like parallel messages do. Claimed attachments stay inside their
+   * tool call UI.
+   */
+  const claimedToolCallIds = useMemo(() => {
+    const ids = new Set<string>();
+    (content ?? []).forEach((part) => {
+      const id = part ? getToolCallId(part) : '';
+      if (id) {
+        ids.add(id);
+      }
+    });
+    return ids;
+  }, [content]);
+
+  const unclaimedAttachments = useMemo(
+    () =>
+      (attachments ?? []).filter(
+        (attachment) =>
+          attachment?.toolCallId == null || !claimedToolCallIds.has(attachment.toolCallId),
+      ),
+    [attachments, claimedToolCallIds],
+  );
+
+  const unclaimedSearchResults = useSearchResultsByTurn(unclaimedAttachments);
+
   const groupedParts = useMemo(
     () =>
       groupSequentialToolCalls(sequentialParts).map((group) => {
@@ -393,6 +423,9 @@ const ContentParts = memo(function ContentParts({
   return (
     <SearchContext.Provider value={{ searchResults }}>
       <MemoryArtifacts attachments={attachments} />
+      <SearchContext.Provider value={{ searchResults: unclaimedSearchResults }}>
+        <Sources messageId={messageId} conversationId={conversationId || undefined} />
+      </SearchContext.Provider>
       {renderPendingSkills()}
       {showEmptyCursor && (
         <Container>
