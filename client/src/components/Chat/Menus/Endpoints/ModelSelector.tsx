@@ -10,10 +10,11 @@ import {
 } from './components';
 import { ModelSelectorProvider, useModelSelectorContext } from './ModelSelectorContext';
 import { useShortcutAriaKey, useShortcutHint } from '~/hooks/useKeyboardShortcuts';
+import { QuickSettingsItems } from '~/components/Chat/Input/QuickSettings';
 import { ModelSelectorChatProvider } from './ModelSelectorChatContext';
-import { getDisplayValue } from './utils';
-import { CustomMenu as Menu } from './CustomMenu';
+import { CustomMenu as Menu, CustomMenuSeparator } from './CustomMenu';
 import DialogManager from './DialogManager';
+import { getDisplayValue } from './utils';
 import { useLocalize } from '~/hooks';
 
 const defaultInterface = getConfigDefaults().interface;
@@ -62,7 +63,7 @@ function ModelSelectorContent() {
         <button
           data-testid="model-selector-button"
           aria-keyshortcuts={modelSelectorAriaKey}
-          className="flex h-9 w-full items-center justify-center gap-1 rounded-md border-none bg-transparent px-2 text-sm font-medium text-text-primary hover:bg-surface-hover"
+          className="text-text-primary hover:bg-surface-hover flex h-9 w-full items-center justify-center gap-1 rounded-md border-none bg-transparent px-2 text-sm font-medium"
           aria-label={localize('com_ui_select_model')}
         >
           <span className="flex-grow truncate text-left">{selectedDisplayValue}</span>
@@ -100,6 +101,18 @@ function ModelSelectorContent() {
             {renderEndpoints(mappedEndpoints ?? [])}
             {/* Render custom groups (specs with group field not matching any endpoint) */}
             {renderCustomGroups(modelSpecs || [], mappedEndpoints ?? [])}
+            {/* Generation quick settings (max context, reasoning, autonomy) live
+                in this menu so the badge row stays clean on every endpoint. */}
+            <CustomMenuSeparator />
+            <div
+              className="text-text-secondary px-2 pt-2 pb-1 text-xs font-medium"
+              role="presentation"
+            >
+              {localize('com_ui_generation_settings')}
+            </div>
+            <div className="flex flex-col gap-4 px-2 pb-2" role="presentation">
+              <QuickSettingsItems />
+            </div>
           </>
         )}
       </Menu>

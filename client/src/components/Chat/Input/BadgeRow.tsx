@@ -9,18 +9,19 @@ import React, {
   useCallback,
 } from 'react';
 import { Badge } from '@librechat/client';
+import { EModelEndpoint } from 'librechat-data-provider';
 import { useRecoilValue, useRecoilCallback } from 'recoil';
 import type { LucideIcon } from 'lucide-react';
+import type { BadgeItem } from '~/common';
 import CodeInterpreter from './CodeInterpreter';
 import { BadgeRowProvider } from '~/Providers';
+import { useChatContext } from '~/Providers';
 import ToolsDropdown from './ToolsDropdown';
-import type { BadgeItem } from '~/common';
 import { useChatBadges } from '~/hooks';
 import ToolDialogs from './ToolDialogs';
 import FileSearch from './FileSearch';
 import Artifacts from './Artifacts';
 import MCPSelect from './MCPSelect';
-import QuickSettings from './QuickSettings';
 import WebSearch from './WebSearch';
 import Skills from './Skills';
 import store from '~/store';
@@ -167,6 +168,10 @@ function BadgeRow({
 
   const allBadges = useChatBadges();
   const isEditing = useRecoilValue(store.isEditingBadges);
+  const { conversation } = useChatContext();
+  /** Agent tool switches are dead on non-agent endpoints; only render them
+   * where they actually do something. */
+  const showAgentTools = conversation?.endpoint === EModelEndpoint.agents;
 
   const badges = useMemo(
     () => allBadges.filter((badge) => badge.isAvailable !== false),
@@ -330,7 +335,7 @@ function BadgeRow({
       isSubmitting={isSubmitting}
     >
       <div ref={containerRef} className="relative flex flex-wrap items-center gap-2">
-        {showEphemeralBadges === true && <ToolsDropdown />}
+        {showEphemeralBadges === true && showAgentTools && <ToolsDropdown />}
         {tempBadges.map((badge, index) => (
           <React.Fragment key={badge.id}>
             {dragState.draggedBadge && dragState.insertIndex === index && ghostBadge && (
@@ -370,7 +375,7 @@ function BadgeRow({
             />
           </div>
         )}
-        {showEphemeralBadges === true && (
+        {showEphemeralBadges === true && showAgentTools && (
           <>
             <WebSearch />
             <CodeInterpreter />
@@ -378,7 +383,6 @@ function BadgeRow({
             <Skills />
             <Artifacts />
             <MCPSelect />
-            <QuickSettings />
           </>
         )}
         {ghostBadge && (

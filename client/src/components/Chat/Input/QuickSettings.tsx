@@ -24,14 +24,9 @@ export const QUICK_SETTING_KEYS = new Set([
  * a stored value seeds a conversation that does not set one itself). */
 const AUTONOMY_STORAGE_KEY = 'librechat.autonomyLevel';
 
-function QuickSettings() {
-  const localize = useLocalize();
+function useAutonomyPersistence() {
   const { conversation } = useChatContext();
   const { setOption } = useSetIndexOptions();
-  const [open, setOpen] = useState(false);
-  const { data: endpointsConfig = {} } = useGetEndpointsQuery();
-  const provider = conversation?.endpoint ?? '';
-  const model = conversation?.model ?? '';
 
   useEffect(() => {
     if (conversation?.autonomyLevel != null) {
@@ -44,7 +39,7 @@ function QuickSettings() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation?.endpoint, conversation?.model]);
 
-  const setOptionWithPersist = useMemo(() => {
+  return useMemo(() => {
     return (key: string) => (value: unknown) => {
       if (key === 'autonomyLevel') {
         if (value == null || value === '') {
@@ -56,6 +51,73 @@ function QuickSettings() {
       return setOption(key)(value);
     };
   }, [setOption]);
+}
+
+/** Renders the quick-setting controls themselves (no trigger/menu chrome) so
+ * they can live inside other menus, e.g. the model selector. */
+export function QuickSettingsItems() {
+  const { conversation } = useChatContext();
+  const setOption = useAutonomyPersistence();
+  const { data: endpointsConfig = {} } = useGetEndpointsQuery();
+  const provider = conversation?.endpoint ?? '';
+  const model = conversation?.model ?? '';
+
+  const endpointType = useMemo(
+    () => getEndpointField(endpointsConfig, conversation?.endpoint, 'type'),
+    [conversation?.endpoint, endpointsConfig],
+  );
+
+  const quickSettings = useMemo((): SettingDefinition[] => {
+    const customParams = endpointsConfig[provider]?.customParams ?? {};
+    const [combinedKey, endpointKey] = getSettingsKeys(endpointType ?? provider, model);
+    const overriddenEndpointKey = customParams.defaultParamsEndpoint ?? endpointKey;
+    const defaultParams = paramSettings[combinedKey] ?? paramSettings[overriddenEndpointKey] ?? [];
+    const overriddenParamsMap = keyBy(customParams.paramDefinitions ?? [], 'key');
+    const modelAwareParams = applyModelAwareDefaults(
+      defaultParams.filter((param) => param != null && QUICK_SETTING_KEYS.has(param.key)),
+      overriddenEndpointKey,
+      model,
+    );
+    return modelAwareParams.map(
+      (param) => (overriddenParamsMap[param.key] as SettingDefinition) ?? param,
+    );
+  }, [endpointType, endpointsConfig, model, provider]);
+
+  if (quickSettings.length === 0) {
+    return null;
+  }
+
+  return (
+    <>
+      {quickSettings.map((setting) => {
+        const Component = componentMapping[setting.component];
+        if (!Component) {
+          return null;
+        }
+        const { key, default: defaultValue, ...rest } = setting;
+        return (
+          <Component
+            key={key}
+            settingKey={key}
+            defaultValue={defaultValue}
+            {...rest}
+            setOption={setOption}
+            conversation={conversation}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+function QuickSettings() {
+  const localize = useLocalize();
+  const { conversation } = useChatContext();
+  const setOptionWithPersist = useAutonomyPersistence();
+  const [open, setOpen] = useState(false);
+  const { data: endpointsConfig = {} } = useGetEndpointsQuery();
+  const provider = conversation?.endpoint ?? '';
+  const model = conversation?.model ?? '';
 
   const endpointType = useMemo(
     () => getEndpointField(endpointsConfig, conversation?.endpoint, 'type'),
