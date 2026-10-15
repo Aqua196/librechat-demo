@@ -49,6 +49,27 @@ function isOAuthPromptContentPart(part: AbortContentPart): boolean {
   return typeof name === 'string' && name.startsWith(OAUTH_TOOL_CALL_PREFIX);
 }
 
+function getSummaryText(part: Record<string, unknown>): string {
+  const summary = part[ContentTypes.SUMMARY] ?? part.summary;
+  if (typeof summary === 'string') {
+    return summary;
+  }
+  if (isRecord(summary) && typeof summary.text === 'string') {
+    return summary.text;
+  }
+  return getTextValue(part.text);
+}
+
+/**
+ * A summary part is only safe to persist when it carries real text — an
+ * aborted run can otherwise leave an empty/placeholder summary part that
+ * becomes the next run's authoritative boundary and silently drops the
+ * earlier history it claims to cover.
+ */
+function isPersistableSummaryPart(part: Record<string, unknown>): boolean {
+  return getSummaryText(part).trim().length > 0;
+}
+
 function isPersistableAbortContentPart(
   part: AbortContentPart,
 ): part is PersistableAbortContentPart {
@@ -58,6 +79,10 @@ function isPersistableAbortContentPart(
 
   if (isOAuthPromptContentPart(part)) {
     return false;
+  }
+
+  if (part.type === ContentTypes.SUMMARY) {
+    return isPersistableSummaryPart(part);
   }
 
   if (part.type === ContentTypes.TEXT) {

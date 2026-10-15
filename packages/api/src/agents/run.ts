@@ -617,13 +617,31 @@ function shapeSummarizationConfig(
       ? mergeParameters(clientOverrides, config?.parameters)
       : config?.parameters;
 
+  /**
+   * Bound the summary call itself: `maxSummaryTokens` caps how long a
+   * checkpoint can grow (small models otherwise balloon the summary until
+   * it eats the whole instruction budget and the turn dies with
+   * `empty_messages`). Map it onto the model's own output-token parameter
+   * (`maxOutputTokens`/`max_tokens`) so the bound is enforced by the
+   * provider, not just used for bookkeeping.
+   */
+  const boundedParameters = (() => {
+    const cap = config?.maxSummaryTokens;
+    if (typeof cap !== 'number' || cap <= 0) {
+      return parameters;
+    }
+    /** Provider-facing output-token key for the summary call. */
+    const key = provider === Providers.ANTHROPIC ? 'max_tokens' : 'maxOutputTokens';
+    return { ...(parameters ?? {}), [key]: cap };
+  })();
+
   return {
     enabled: config?.enabled !== false && isNonEmptyString(provider) && isNonEmptyString(model),
     config: {
       trigger,
       provider,
       model,
-      parameters,
+      parameters: boundedParameters,
       prompt: config?.prompt,
       updatePrompt: config?.updatePrompt,
       reserveRatio: config?.reserveRatio,

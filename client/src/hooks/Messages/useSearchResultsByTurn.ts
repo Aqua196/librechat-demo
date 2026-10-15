@@ -54,6 +54,17 @@ export function useSearchResultsByTurn(attachments?: TAttachment[]) {
       // Handle agent file search attachments (following web search pattern)
       if (attachment.type === Tools.file_search && attachment[Tools.file_search]) {
         const sources = getFileSearchSources(attachment[Tools.file_search]);
+        // Anchor-drift protection: model-emitted anchors are written as
+        // `turn{T}file{I}` against the *declared* turn carried on the
+        // attachment payload. Keying the map by the attachment's own turn
+        // (when present) keeps `\ue202turn0fileN` resolving to the same
+        // source block after re-sorts/replays; only fall back to the
+        // sequential counter for payloads that omit a turn.
+        const declaredTurn = attachment[Tools.file_search].turn;
+        const turnKey =
+          typeof declaredTurn === 'number' && declaredTurn >= 0
+            ? declaredTurn
+            : agentFileSearchTurn;
 
         // Deduplicate sources by fileId and merge pages
         const deduplicatedSources = new Map<string, DeduplicatedSource>();
@@ -93,7 +104,7 @@ export function useSearchResultsByTurn(attachments?: TAttachment[]) {
 
         // Convert agent file sources to SearchResultData format
         const agentSearchData: SearchResultData = {
-          turn: agentFileSearchTurn,
+          turn: turnKey,
           organic: [], // Agent file search doesn't have organic web results
           topStories: [], // No top stories for file search
           images: [], // No images for file search
@@ -118,8 +129,8 @@ export function useSearchResultsByTurn(attachments?: TAttachment[]) {
           ),
         };
 
-        turnMap[agentFileSearchTurn.toString()] = agentSearchData;
-        agentFileSearchTurn++;
+        turnMap[turnKey.toString()] = agentSearchData;
+        agentFileSearchTurn = Math.max(agentFileSearchTurn, turnKey + 1);
       }
     });
 

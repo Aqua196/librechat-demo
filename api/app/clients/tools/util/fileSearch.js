@@ -347,7 +347,7 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
         )
         .join('\n---\n');
 
-      const sources = formattedResults.map((result) => {
+      const sources = formattedResults.map((result, index) => {
         const displayPages = result.pageIndices.map((pageIndex) => pageIndex + 1);
         return {
           type: 'file',
@@ -355,6 +355,10 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
           content: result.content,
           fileName: result.filename,
           relevance: 1.0 - result.distance,
+          // `turn0file{anchorIndex}` emitted in the evidence text above maps
+          // 1:1 onto this array position — keep it stable through any later
+          // re-sort/limit so citation anchors never drift onto another source.
+          anchorIndex: index,
           pages: displayPages,
           pageRelevance: displayPages.reduce(
             (acc, page) => ({ ...acc, [page]: 1.0 - result.distance }),
@@ -372,7 +376,7 @@ const createFileSearchTool = async ({ userId, files, entity_id, fileCitations = 
         };
       });
 
-      return [formattedString, { [Tools.file_search]: { sources, fileCitations } }];
+      return [formattedString, { [Tools.file_search]: { sources, fileCitations, turn: 0 } }];
     },
     {
       name: Tools.file_search,

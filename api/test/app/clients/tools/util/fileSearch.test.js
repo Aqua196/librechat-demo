@@ -131,6 +131,8 @@ describe('fileSearch.js - tuple return validation', () => {
       expect(artifact.file_search.sources.length).toBe(2);
 
       const source = artifact.file_search.sources[0];
+      expect(source.anchorIndex).toBe(0);
+      expect(artifact.file_search.sources[1].anchorIndex).toBe(1);
       // rag_api metadata.page is a 0-based pageIndex; display pages shift +1,
       // so the first page (index 0) shows as page 1.
       expect(source).toMatchObject({

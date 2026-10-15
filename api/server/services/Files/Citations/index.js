@@ -75,7 +75,13 @@ async function processFileCitations({ user, appConfig, toolArtifact, toolCallId,
     if (enhancedSources.length > 0) {
       const fileSearchAttachment = {
         type: Tools.file_search,
-        [Tools.file_search]: { sources: enhancedSources },
+        [Tools.file_search]: {
+          sources: enhancedSources,
+          // Carry the tool's declared turn through post-processing so
+          // client-side anchor lookup keys on the same turn the model
+          // cited (`turn{T}file{anchorIndex}`), not a re-derived counter.
+          turn: toolArtifact[Tools.file_search].turn,
+        },
         toolCallId: toolCallId,
         messageId: metadata.run_id,
         conversationId: metadata.thread_id,

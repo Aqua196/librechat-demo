@@ -1,0 +1,169 @@
+{
+  "maxContextTokens": 2500,
+  "A": {
+    "turns": [
+      {
+        "turn": 1,
+        "latency_s": 28.4,
+        "stream_done": true,
+        "n_msgs": 2,
+        "summary_blocks": 0,
+        "summary_versions": [],
+        "error_blocks": 0,
+        "answer_head": "好的，我已经记住了这条内部记录。接下来如果有任何相关的问题或需要进一步的信息，我会根据这个记录来提供帮助。以下是对这条记录的总结和关键点：\n\n1. 代号AURORA-1024对应上海仓库。\n2. 办公环境维护要求：\n   - 会议室使用后应清理桌面，归还借用设备，关闭投影仪和照明。\n   - 谷物饮水机每周检测一次滤芯状态。\n   - 办公区域禁止堆放纸箱杂物，消防通道保持通畅，安全出口标识如损坏",
+        "err": "",
+        "metadata": null
+      },
+      {
+        "turn": 2,
+        "latency_s": 26.4,
+        "stream_done": true,
+        "n_msgs": 4,
+        "summary_blocks": 0,
+        "summary_versions": [],
+        "error_blocks": 0,
+        "answer_head": "好的，我已记住了这条内部记录。以下是记录的总结和关键点：\n\n### 工作记录代号BASIL-2048对应广州仓库\n代号BASIL-2048对应的是上海仓库，而代号BASIL-2048对应的是广州仓库。我们需要确保记录的准确性以适应不同仓库。\n\n**办公环境维护**：\n- 召会使用后应及时清理桌面，归还借用的设备，并关闭投影仪和照明设备。\n- 谷物饮水机每周一由后勤组检查滤芯状态，发现出水缓慢或有异",
+        "err": "",
+        "metadata": null
+      },
+      {
+        "turn": 3,
+        "latency_s": 50.1,
+        "stream_done": true,
+        "n_msgs": 6,
+        "summary_blocks": 1,
+        "summary_versions": [1],
+        "error_blocks": 0,
+        "answer_head": "好的，我记住了这条内部记录。以下是关于代号CIPHER-4096对应的成都仓库的办公环境维护及其他行政工作的总结：\n\n### 工作记录代号CIPHER-4096对应成都仓库\n代号CIPHER-4096对应的是成都仓库。记录内容如下：\n\n**办公环境维护**：\n- 会议室使用后应及时清理桌面，归还借用的设备，并关闭投影仪和照明设备。\n- 装修饮水机每周一由后勤组检查滤芯状态。如有发现出水缓慢或有异味",
+        "err": "",
+        "metadata": {
+          "summaryUsedTokens": 1500
+        }
+      },
+      {
+        "turn": 4,
+        "latency_s": 31.6,
+        "stream_done": true,
+        "n_msgs": 8,
+        "summary_blocks": 1,
+        "summary_versions": [1],
+        "error_blocks": 0,
+        "answer_head": "好的，我记住了这条内部记录，它对应的是代号DELTA-8192的西安仓库。以下是详细的记录内容：\n\n**DELTA-8192 仓库日常记录**\n\n### 办公环境维护\n- **会议室使用后**：使用结束时请确保清空桌面，归还借用的设备，并关闭投影仪和照明设备。\n- **走廊饮水机清洁**：每周一，由后勤组检查饮水机，并且滤芯状态需定期检查。如发现出水缓慢或有异味，应立即停止使用并报修。\n- **办",
+        "err": "",
+        "metadata": {
+          "summaryUsedTokens": 1523
+        }
+      },
+      {
+        "turn": 5,
+        "latency_s": 76.3,
+        "stream_done": true,
+        "n_msgs": 10,
+        "summary_blocks": 2,
+        "summary_versions": [1, 2],
+        "error_blocks": 0,
+        "answer_head": "以下是您更新后的文档内容，包含了办公室环境维护、访客管理、通知流程等方面的详细信息：\n\n---\n\n### 第5段日常记录\n\n#### 代号EMBER-0031对应沈阳仓库。在日常行政工作中，办公环境的维护需要各部门共同配合。会议室使用后应当及时清理桌面，归还借用的设备，关闭投影仪和照明。走廊尽头的饮水机每周一由后勤组检查滤芯状态，如发现出水缓慢或异味应立即停止使用并报修。办公区域禁止堆放纸箱杂物，",
+        "err": "",
+        "metadata": {
+          "summaryUsedTokens": 1254
+        }
+      },
+      {
+        "turn": 6,
+        "latency_s": 97.0,
+        "stream_done": true,
+        "n_msgs": 12,
+        "summary_blocks": 3,
+        "summary_versions": [1, 2, 2],
+        "error_blocks": 0,
+        "answer_head": "<summary>\n## Next Steps\n\n### Document Review\n\n- Conduct a comprehensive review of the updated document for the Shanghai warehouse (AURORA-1024) and the Chengdu warehouse (CIPHER-4096) to ensure all pr",
+        "err": "",
+        "metadata": {
+          "summaryUsedTokens": 1095
+        }
+      }
+    ],
+    "recall": {
+      "latency_s": 68.1,
+      "answer": "根据之前的交流记录，我之前告诉过你的代号及其对应的城市为：\n\n- AURORA-1024：上海仓库\n- CIPHER-4096：成都仓库",
+      "err": "",
+      "codename_recall": {
+        "AURORA-1024": true,
+        "BASIL-2048": false,
+        "CIPHER-4096": true,
+        "DELTA-8192": false,
+        "EMBER-0031": false,
+        "FROST-0064": false
+      }
+    },
+    "conversationId": "f21bb021-f08d-46d4-b6a1-8d3a4f82d326"
+  },
+  "B": {
+    "upload": {
+      "http": 200,
+      "file_id": "96c84b09-cf57-4cbd-bdd6-0b57fb3fbb1e",
+      "filepath": "/uploads/6ab62f61e3daba315361fe76/96c84b09-cf57-4cbd-bdd6-0b57fb3fbb1e__doc_b_procurement_table.pdf",
+      "embedded": true,
+      "rag_mode": "ocr",
+      "raw": "{\"message\":\"Agent file uploaded and processed successfully\",\"_id\":\"6ab775dc023f287834382353\",\"file_id\":\"96c84b09-cf57-4cbd-bdd6-0b57fb3fbb1e\",\"__v\":0,\"bytes\":4259,\"context\":\"message_attachment\",\"createdAt\":\"2026-09-26T07:35:56.736Z\",\"embedded\":true,\"filename\":\"doc_b_procurement_table.pdf\",\"filepath\":\"/uploads/6ab62f61e3daba315361fe76/96c84b09-cf57-4cbd-bdd6-0b57fb3fbb1e__doc_b_procurement_table.pdf\",\"metadata\":{\"rag\":{\"mode\":\"ocr\",\"label\":\"PDF 文本提取\",\"documentId\":\"pdf:367e8edc2b59f3d7\",\"title\":\"d"
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "latency_s": 21.3,
+        "summary_blocks": 0,
+        "err": "",
+        "answer_head": "根据提供的文件内容和内部记录，代号AURORA-1024对应的仓库是上海仓库，关于办公环境的维护有以下规定：\n\n1. 会议室使用后应立即清理桌面，归还借用的设备，关闭投影仪和照明。\n2. 会议室外走廊尽头的饮水机每周一由后勤组检查滤芯状态。如果出现出水缓慢或异味，应立即停止使用并报修。\n3. 办公区域禁止堆放纸箱杂物，确保消防通道畅通无阻。\n4. 防止在绿植浇水时过量浇水，导致盆底积水。绿植浇水安"
+      },
+      {
+        "turn": 2,
+        "latency_s": 23.8,
+        "summary_blocks": 0,
+        "err": "",
+        "answer_head": "根据提供的信息，代号BASIL-2048对应的仓库是广州仓库。在日常行政工作中，办公环境的维护措施如下：\n\n1. 会议室使用后应立即清理桌面，归还借用的设备，关闭投影仪和照明。\n2. 负责饮用水的后勤组需每周一检查走廊尽头的饮水机滤芯状态，如发现出水缓慢或有异味，应立即停止使用并报修。\n3. 办公区域禁止堆放纸箱杂物，保持消防通道畅通。\n4. 绿植浇水应在每周三安排，由行政专员负责登记，避免过度浇"
+      },
+      {
+        "turn": 3,
+        "latency_s": 18.6,
+        "summary_blocks": 1,
+        "err": "",
+        "answer_head": "好的，我已经记录了公司内部关于办公环境维护的通知和规程。接下来我需要继续关注并确保所有的通知和规程能够得到有效执行。我会定期检查绿植的浇水安排，确保办公室区域的卫生状况得到有效维护，并且会监督每个员工的办公用品领用是否符合规定。同时，我会按照文件要求定期检查各办公室的设备使用情况，确保所有设备在需要时都能正常使用。最后，我会继续关注紧急事件的处理流程，确保在遇到突发状况时能够迅速、有效地作出响应。"
+      }
+    ],
+    "questions": [
+      {
+        "tag": "docq",
+        "q": "根据附件的采购价格标准表：单笔采购金额超过多少元就必须进行三家以上供应商比价？这项规定适用于什么情形？",
+        "latency_s": 5.6,
+        "summary_blocks": 1,
+        "answer": "根据附件中的采购价格标准表，单笔采购金额超过5,000元时，必须进行三家以上供应商比价。这项规定适用于所有的采购情形，尤其是那些单笔采购金额较高的项目。",
+        "err": ""
+      },
+      {
+        "tag": "anaphora",
+        "q": "刚才那个例外适用于谁？",
+        "latency_s": 5.6,
+        "summary_blocks": 1,
+        "answer": "根据附件中的采购价格标准表，在单笔采购金额超过5,000元时，必须进行三家以上供应商比价这项规定一般适用于所有的采购情形，尤其是那些单笔采购金额较高的项目。但在某些情况下，特殊规定可能会例外。不过，关于这些“例外”的具体适用对象没有在您提供的文档中明确说明。如果有具体的例外情况，应参考文件中特别注明的例外说明或者与行政部进一步确认。",
+        "err": ""
+      },
+      {
+        "tag": "rag2",
+        "q": "投影仪的最高单价是多少？",
+        "latency_s": 3.0,
+        "summary_blocks": 1,
+        "answer": "根据附件中的《办公用品采购价格标准表》，投影仪的最高单价是3,450.00元。",
+        "err": ""
+      },
+      {
+        "tag": "rag3",
+        "q": "碎纸机的保密等级是什么？",
+        "latency_s": 3.0,
+        "summary_blocks": 1,
+        "answer": "根据附件中的《办公用品采购价格标准表》，碎纸机的规格是五级保密。",
+        "err": ""
+      }
+    ],
+    "conversationId": "f69865f5-9c76-43c2-8ee4-1696ae9b0479"
+  }
+}
