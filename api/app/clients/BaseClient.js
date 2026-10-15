@@ -809,6 +809,19 @@ class BaseClient {
       responseMessage.attachments = (await Promise.all(this.artifactPromises)).filter((a) => a);
     }
 
+    if (this._textFallbackSources?.length) {
+      /**
+       * Degraded document path (DISABLE_FILE_CONTENT_PARTS): the content was
+       * sent as extracted text, so there are no provider citations. Attach a
+       * file_search-shaped source per file so the Sources card still lets the
+       * user click back to the original document.
+       */
+      responseMessage.attachments = [
+        ...(responseMessage.attachments ?? []),
+        ...this._textFallbackSources,
+      ];
+    }
+
     if (this.options.attachments) {
       try {
         saveOptions.files = this.options.attachments.map((attachments) => attachments.file_id);
@@ -1353,6 +1366,8 @@ class BaseClient {
       });
     }
 
+    const textFallbackActive = process.env.DISABLE_FILE_CONTENT_PARTS === 'true';
+
     for (const file of attachments) {
       /** @type {FileSources} */
       const source = file.source ?? FileSources.local;
@@ -1410,6 +1425,31 @@ class BaseClient {
     ]);
 
     allFiles.push(...imageFiles);
+
+    if (textFallbackActive && categorizedAttachments.documents.length > 0) {
+      this._textFallbackSources = categorizedAttachments.documents.map((file, index) => ({
+        type: 'file_search',
+        file_search: {
+          sources: [
+            {
+              fileId: file.file_id,
+              fileName: file.filename,
+              relevance: 1,
+              anchorIndex: 0,
+              metadata: {
+                fileType: file.type,
+                fileBytes: file.bytes,
+                storageType: 'local',
+                extraction: 'text-fallback',
+              },
+            },
+          ],
+          turn: 0,
+        },
+        toolCallId: `document_text_fallback_${index}`,
+        name: `file_search_text_fallback_sources_${index}`,
+      }));
+    }
 
     const seenFileIds = new Set();
     const uniqueFiles = [];

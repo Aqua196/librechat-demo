@@ -1,4 +1,4 @@
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useMemo, useState, useEffect } from 'react';
 import keyBy from 'lodash/keyBy';
 import * as Ariakit from '@ariakit/react';
 import { SlidersHorizontal } from 'lucide-react';
@@ -20,6 +20,10 @@ export const QUICK_SETTING_KEYS = new Set([
   'maxContextTokens',
 ]);
 
+/** Persists the chosen autonomy level across conversations (fill-missing only:
+ * a stored value seeds a conversation that does not set one itself). */
+const AUTONOMY_STORAGE_KEY = 'librechat.autonomyLevel';
+
 function QuickSettings() {
   const localize = useLocalize();
   const { conversation } = useChatContext();
@@ -28,6 +32,30 @@ function QuickSettings() {
   const { data: endpointsConfig = {} } = useGetEndpointsQuery();
   const provider = conversation?.endpoint ?? '';
   const model = conversation?.model ?? '';
+
+  useEffect(() => {
+    if (conversation?.autonomyLevel != null) {
+      return;
+    }
+    const stored = localStorage.getItem(AUTONOMY_STORAGE_KEY);
+    if (stored != null && stored !== '') {
+      setOption('autonomyLevel')(stored);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversation?.endpoint, conversation?.model]);
+
+  const setOptionWithPersist = useMemo(() => {
+    return (key: string) => (value: unknown) => {
+      if (key === 'autonomyLevel') {
+        if (value == null || value === '') {
+          localStorage.removeItem(AUTONOMY_STORAGE_KEY);
+        } else {
+          localStorage.setItem(AUTONOMY_STORAGE_KEY, String(value));
+        }
+      }
+      return setOption(key)(value);
+    };
+  }, [setOption]);
 
   const endpointType = useMemo(
     () => getEndpointField(endpointsConfig, conversation?.endpoint, 'type'),
@@ -58,7 +86,7 @@ function QuickSettings() {
     <Ariakit.MenuProvider open={open} setOpen={setOpen}>
       <Ariakit.MenuButton
         aria-label={localize('com_ui_quick_settings')}
-        className="inline-flex items-center gap-1.5 rounded-full border border-border-light px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-hover"
+        className="border-border-light text-text-secondary hover:bg-surface-hover inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
       >
         <SlidersHorizontal className="icon-sm" aria-hidden="true" />
         {localize('com_ui_quick_settings')}
@@ -67,9 +95,9 @@ function QuickSettings() {
         gutter={4}
         portal={true}
         unmountOnHide={true}
-        className="animate-popover-top-left z-40 flex min-w-[280px] flex-col rounded-xl border border-border-light bg-surface-secondary p-3 shadow-lg"
+        className="animate-popover-top-left border-border-light bg-surface-secondary z-40 flex min-w-[280px] flex-col rounded-xl border p-3 shadow-lg"
       >
-        <div className="mb-2 text-xs font-medium text-text-secondary">
+        <div className="text-text-secondary mb-2 text-xs font-medium">
           {localize('com_ui_generation_settings')}
         </div>
         <div className="flex flex-col gap-4">
@@ -85,7 +113,7 @@ function QuickSettings() {
                 settingKey={key}
                 defaultValue={defaultValue}
                 {...rest}
-                setOption={setOption}
+                setOption={setOptionWithPersist}
                 conversation={conversation}
               />
             );
