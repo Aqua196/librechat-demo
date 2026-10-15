@@ -119,3 +119,13 @@ loader 原生 `metadata.page`。页码约定：**内部 `pageIndex` 恒为 0 基
   并回滚、非 PDF 不做读回。
 - `api/test/app/clients/tools/util/fileSearch.test.js`：digest→pageIndices 富化、跨页
   多页、page 0 展示为第 1 页、注入行只作资料内容不进入指令字段。
+
+## 8. 直接附件降级（text fallback）
+
+走 RAG tool 的路径如上；而"Upload to Provider"的附件走 `encodeAndFormatDocuments`。
+自定义 Ollama endpoint 不能吃 provider file block——直接 400 `invalid message format`。
+
+`DISABLE_FILE_CONTENT_PARTS=true` 时该路径整体降级：不再发 `{type:'file'}` 块，改发
+`{type:'text'}` 块——`text/*` 按 UTF-8 解码，PDF 走现有 pdfjs 抽取器逐页取文本层，
+其余二进制给明确的"未提取"标记（文件不会被静默丢弃，模型能如实报告缺口）。
+降级附件另挂 file_search 形 source（见 commit d0e21c2），来源卡片可点击回到原文件。

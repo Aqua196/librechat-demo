@@ -1,8 +1,8 @@
 import type { BedrockDocumentFormat } from 'librechat-data-provider';
 import type { IMongoFile } from '@librechat/data-schemas';
 import type { Readable } from 'stream';
-import type { ServerRequest } from './http';
 import type { DownloadURLParams } from '~/storage/types';
+import type { ServerRequest } from './http';
 export interface STTService {
   getInstance(): Promise<STTService>;
   getProviderSchema(req: ServerRequest): Promise<[string, object]>;
@@ -109,12 +109,23 @@ export interface BedrockDocumentBlock {
   };
 }
 
+/**
+ * Degraded document block: extracted file content sent as plain text for
+ * endpoints that cannot consume provider file blocks (e.g. Ollama, which
+ * rejects `{type:'file'}` with 400 'invalid message format').
+ */
+export interface TextDocumentBlock {
+  type: 'text';
+  text: string;
+}
+
 export type DocumentBlock =
   | AnthropicDocumentBlock
   | GoogleDocumentBlock
   | OpenAIFileBlock
   | OpenAIInputFileBlock
-  | BedrockDocumentBlock;
+  | BedrockDocumentBlock
+  | TextDocumentBlock;
 
 export interface DocumentResult {
   documents: DocumentBlock[];

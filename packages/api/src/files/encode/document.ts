@@ -1,3 +1,6 @@
+import * as os from 'os';
+import * as path from 'path';
+import * as fs from 'fs/promises';
 import { Providers } from '@librechat/agents';
 import {
   isOpenAILikeProvider,
@@ -15,6 +18,7 @@ import type {
 } from '~/types';
 import { validatePdf, validateBedrockDocument } from '~/files/validation';
 import { getFileStream, getConfiguredFileSizeLimit } from './utils';
+import { extractPdfPages } from '~/files/extract';
 
 const ANTHROPIC_CITATION_TYPES = new Set([
   'application/pdf',
@@ -84,6 +88,85 @@ function formatDocumentBlock(
   }
 
   return null;
+}
+
+/**
+ * When `DISABLE_FILE_CONTENT_PARTS=true`, provider file blocks are replaced
+ * by extracted-text blocks. Some endpoints (custom Ollama) cannot consume
+ * `{type:'file'}` parts at all and reject them with
+ * `400 'invalid message format'`.
+ */
+const DISABLE_FILE_CONTENT_PARTS = process.env.DISABLE_FILE_CONTENT_PARTS === 'true';
+
+/**
+ * Builds the degraded `{type:'text'}` block for one file. `notice` explains
+ * how the content was produced (or why it could not be) so the model can
+ * attribute facts and honestly report extraction gaps.
+ */
+function textFallbackBlock(filename: string, notice: string, text: string): DocumentBlock {
+  return {
+    type: 'text',
+    text: `File: ${filename}\n${notice}\nContent: ${text}`,
+  };
+}
+
+const NOT_EXTRACTED_MARKER = '[binary content not extracted — no text available for this file]';
+
+/**
+ * Extracts text content for the degraded path:
+ * - `text/*` and other text types → base64 → UTF-8 decode;
+ * - `application/pdf` → real per-page text via the existing pdfjs extractor;
+ * - unsupported binary types → explicit "not extracted" marker (the file is
+ *   never silently dropped, so the model can state the gap).
+ */
+async function extractTextForFallback(
+  mimeType: string,
+  filename: string,
+  content: string,
+): Promise<DocumentBlock> {
+  const buffer = Buffer.from(content, 'base64');
+
+  if (mimeType === 'application/pdf') {
+    const tmp = path.join(
+      os.tmpdir(),
+      `lcfallback-${Date.now()}-${Math.random().toString(36).slice(2)}.pdf`,
+    );
+    try {
+      await fs.writeFile(tmp, buffer);
+      const pages = await extractPdfPages(tmp);
+      const pageTexts = (pages ?? [])
+        .map((page, index) => `--- Page ${index + 1} ---\n${page.markdown}`)
+        .join('\n\n')
+        .trim();
+      if (pageTexts.length > 0) {
+        return textFallbackBlock(filename, 'Content extracted from PDF text layer:', pageTexts);
+      }
+      return textFallbackBlock(
+        filename,
+        'PDF has no extractable text layer.',
+        NOT_EXTRACTED_MARKER,
+      );
+    } catch (error) {
+      console.error('PDF text-fallback extraction failed:', error);
+      return textFallbackBlock(filename, 'PDF text extraction failed.', NOT_EXTRACTED_MARKER);
+    } finally {
+      await fs.unlink(tmp).catch(() => undefined);
+    }
+  }
+
+  if (
+    mimeType.startsWith('text/') ||
+    mimeType === 'application/json' ||
+    mimeType === 'application/xml'
+  ) {
+    return textFallbackBlock(filename, 'Content decoded as text:', buffer.toString('utf-8'));
+  }
+
+  return textFallbackBlock(
+    filename,
+    `File type "${mimeType}" is not supported for extraction.`,
+    NOT_EXTRACTED_MARKER,
+  );
 }
 
 function getBase64DecodedByteCount(content: string): number {
@@ -196,6 +279,13 @@ export async function encodeAndFormatDocuments(
     } else if (file.type === 'application/pdf' && isDocSupported) {
       const pdfBuffer = Buffer.from(content, 'base64');
 
+      if (DISABLE_FILE_CONTENT_PARTS) {
+        const block = await extractTextForFallback(mimeType, file.filename, content);
+        result.documents.push(block);
+        result.files.push(metadata);
+        continue;
+      }
+
       const validation = await validatePdf(
         pdfBuffer,
         pdfBuffer.length,
@@ -225,6 +315,18 @@ export async function encodeAndFormatDocuments(
         throw new Error(
           `File size (~${(decodedByteCount / 1024 / 1024).toFixed(1)}MB) exceeds the configured limit for ${provider}`,
         );
+      }
+
+      if (DISABLE_FILE_CONTENT_PARTS) {
+        /**
+         * Degraded path: the endpoint cannot consume provider file blocks
+         * (Ollama rejects `{type:'file'}` with 400 'invalid message format'),
+         * so the content is sent as extracted text instead.
+         */
+        const block = await extractTextForFallback(mimeType, file.filename, content);
+        result.documents.push(block);
+        result.files.push(metadata);
+        continue;
       }
 
       const block = formatDocumentBlock(
