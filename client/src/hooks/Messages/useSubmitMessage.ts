@@ -18,7 +18,7 @@ export default function useSubmitMessage() {
   const setActivePrompt = useSetRecoilState(store.activePromptByIndex(index));
 
   const submitMessage = useCallback(
-    (data?: { text: string }) => {
+    (data?: { text: string; summarizeNow?: boolean }) => {
       if (!data) {
         return console.warn('No data provided to submitMessage');
       }
@@ -36,6 +36,7 @@ export default function useSubmitMessage() {
         },
         {
           addedConvo: addedConvo ?? undefined,
+          summarizeNow: data.summarizeNow === true ? true : undefined,
         },
       );
       if (submitted === false) {

@@ -1168,6 +1168,9 @@ class AgentClient extends BaseClient {
             messageId: this.responseMessageId,
             conversationId: this.conversationId,
             parentMessageId: this.parentMessageId,
+            /** Manual context compaction: the client asked for a summarization
+             *  pass this turn (see shapeSummarizationConfig). */
+            summarizeNow: this.options.req?.body?.summarizeNow === true || undefined,
           },
           user: createSafeUser(this.options.req.user),
         },

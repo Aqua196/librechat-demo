@@ -1,4 +1,4 @@
-import { memo, useRef } from 'react';
+import { memo, useRef, useCallback } from 'react';
 import * as Ariakit from '@ariakit/react';
 import { TooltipAnchor } from '@librechat/client';
 import type { TConversation } from 'librechat-data-provider';
@@ -6,6 +6,7 @@ import type { CurrencyConfig } from '~/utils';
 import { formatTokens, formatCost, cn } from '~/utils';
 import useTokenUsage from '~/hooks/Chat/useTokenUsage';
 import { useGetStartupConfig } from '~/data-provider';
+import { useSubmitMessage } from '~/hooks/Messages';
 import { useLocalize } from '~/hooks';
 import Breakdown from './Breakdown';
 import Gauge from './Gauge';
@@ -30,6 +31,20 @@ function TokenUsageIndicator({
   const view = useTokenUsage({ index, conversation, isSubmitting });
   const popover = Ariakit.usePopoverStore({ placement: 'top' });
   const disclosureRef = useRef<HTMLButtonElement>(null);
+  const { submitMessage } = useSubmitMessage();
+
+  /**
+   * Manual compaction: submit a marker user turn carrying `summarizeNow` so
+   * the backend forces a summarization pass; its reply is the Checkpoint
+   * summary card.
+   */
+  const handleCompact = useCallback(() => {
+    if (isSubmitting) {
+      return;
+    }
+    popover.hide();
+    submitMessage({ text: localize('com_ui_compact_context'), summarizeNow: true });
+  }, [isSubmitting, popover, submitMessage, localize]);
 
   /** Hide until the branch has data — keeps a fresh, message-less chat clean and
    *  lets the indicator animate into view once the first tokens land. */
@@ -73,8 +88,8 @@ function TokenUsageIndicator({
             aria-haspopup="dialog"
             className={cn(
               'flex size-9 items-center justify-center rounded-full p-1 transition-colors',
-              'hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              'duration-300 animate-in fade-in zoom-in-95',
+              'hover:bg-surface-hover focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
+              'animate-in fade-in zoom-in-95 duration-300',
             )}
           >
             <span
@@ -102,9 +117,17 @@ function TokenUsageIndicator({
         unmountOnHide
         finalFocus={disclosureRef}
         aria-label={localize('com_ui_context_usage')}
-        className="z-[200] rounded-xl border border-border-medium bg-surface-secondary p-3 shadow-lg focus:outline-none"
+        className="border-border-medium bg-surface-secondary z-[200] rounded-xl border p-3 shadow-lg focus:outline-none"
       >
         <Breakdown view={view} showCost={showCost} currency={currency} />
+        <button
+          type="button"
+          onClick={handleCompact}
+          disabled={isSubmitting}
+          className="border-border-light text-text-primary hover:bg-surface-hover mt-2 w-full rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {localize('com_ui_compact_context')}
+        </button>
       </Ariakit.Popover>
     </>
   );

@@ -18,6 +18,8 @@ export type RequestBody = {
   endpointOption?: Partial<TEndpointOption>;
   /** Browser IANA timezone used to resolve local-time prompt variables (e.g. `{{current_datetime}}`). */
   timezone?: string;
+  /** Forces a summarization pass on this turn (manual context compaction). */
+  summarizeNow?: boolean;
 };
 
 export type ServerRequest = Request<unknown, unknown, RequestBody> & {

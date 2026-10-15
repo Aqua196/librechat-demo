@@ -374,6 +374,8 @@ export type TOptions = {
   overrideQuotes?: string[];
   /** Added conversation for multi-convo feature - sent to server as part of submission payload */
   addedConvo?: t.TConversation;
+  /** Forces a summarization pass on this turn (manual context compaction). */
+  summarizeNow?: boolean;
 };
 
 export type TAskFunction = (props: TAskProps, options?: TOptions) => false | void;

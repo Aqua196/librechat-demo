@@ -593,10 +593,22 @@ function shapeSummarizationConfig(
     : resolveSummarizationProvider(rawProvider, appConfig, headerContext);
 
   const model = config?.model ?? fallbackModel;
-  const trigger =
-    config?.trigger?.type && typeof config?.trigger?.value === 'number'
-      ? { type: config.trigger.type, value: config.trigger.value }
-      : undefined;
+  /**
+   * Manual compaction: `summarizeNow` (ask body) forces a summarization pass
+   * this turn. `messages_to_refine: 1` fires on any non-empty history —
+   * the least invasive trigger the SDK supports for an on-demand compact.
+   */
+  let trigger:
+    | { type: 'messages_to_refine'; value: number }
+    | { type: string; value: number }
+    | undefined;
+  if (headerContext.requestBody?.summarizeNow === true) {
+    trigger = { type: 'messages_to_refine' as const, value: 1 };
+  } else if (config?.trigger?.type && typeof config?.trigger?.value === 'number') {
+    trigger = { type: config.trigger.type, value: config.trigger.value };
+  } else {
+    trigger = undefined;
+  }
 
   /**
    * Custom-endpoint overrides are merged into `parameters` so the SDK's
