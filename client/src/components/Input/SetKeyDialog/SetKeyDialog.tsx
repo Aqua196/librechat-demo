@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { EModelEndpoint, alternateName, isAssistantsEndpoint } from 'librechat-data-provider';
 import {
@@ -22,10 +22,10 @@ import type { TDialogProps } from '~/common';
 import { useUserKey, useLocalize } from '~/hooks';
 import { NotificationSeverity } from '~/common';
 import CustomConfig from './CustomEndpoint';
+import BedrockConfig from './BedrockConfig';
 import GoogleConfig from './GoogleConfig';
 import OpenAIConfig from './OpenAIConfig';
 import OtherConfig from './OtherConfig';
-import BedrockConfig from './BedrockConfig';
 import HelpText from './HelpText';
 import { logger } from '~/utils';
 
@@ -136,7 +136,7 @@ const RevokeKeysButton = ({
               variant="destructive"
               onClick={onClick}
               disabled={isLoading}
-              className="bg-destructive text-white transition-all duration-200 hover:bg-destructive/80"
+              className="bg-destructive hover:bg-destructive/80 text-white transition-all duration-200"
             >
               {isLoading ? <Spinner /> : localize('com_ui_revoke')}
             </Button>
@@ -193,6 +193,24 @@ const SetKeyDialog = ({
 
   const expirationOptions = Object.values(EXPIRY);
   const configuredEndpoint = endpointType ?? endpoint;
+  const expiryTime = getExpiry();
+
+  /* The dropdown must reflect the stored expiry, not always reset to the
+     12-hour default: 'never'/unset -> 'never'; a timestamp -> the option
+     whose duration is closest to the time remaining. */
+  useEffect(() => {
+    if (expiryTime === 'never' || expiryTime == null) {
+      setExpiresAtLabel(EXPIRY.NEVER.label);
+      return;
+    }
+    const remaining = new Date(expiryTime).getTime() - Date.now();
+    const timedOptions = expirationOptions.filter((option) => option.value > 0);
+    const closest = timedOptions.reduce((best, option) =>
+      Math.abs(option.value - remaining) < Math.abs(best.value - remaining) ? option : best,
+    );
+    setExpiresAtLabel(closest.label);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expiryTime]);
 
   const handleExpirationChange = (label: string) => {
     setExpiresAtLabel(label);
@@ -362,7 +380,6 @@ const SetKeyDialog = ({
   };
 
   const EndpointComponent = endpointComponents[configuredEndpoint] ?? endpointComponents['default'];
-  const expiryTime = getExpiry();
 
   return (
     <OGDialog open={open} onOpenChange={onOpenChange}>
@@ -373,7 +390,7 @@ const SetKeyDialog = ({
           </OGDialogTitle>
         </OGDialogHeader>
         <div className="grid w-full items-center gap-2 py-4">
-          <small className="text-red-600">
+          <small className="text-text-secondary">
             {expiryTime === 'never'
               ? localize('com_endpoint_config_key_never_expires')
               : `${localize('com_endpoint_config_key_encryption')} ${new Date(

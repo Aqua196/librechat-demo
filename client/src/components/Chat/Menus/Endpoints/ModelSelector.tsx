@@ -63,7 +63,7 @@ function ModelSelectorContent() {
         <button
           data-testid="model-selector-button"
           aria-keyshortcuts={modelSelectorAriaKey}
-          className="text-text-primary hover:bg-surface-hover flex h-9 w-full items-center justify-center gap-1 rounded-md border-none bg-transparent px-2 text-sm font-medium"
+          className="text-text-secondary hover:bg-surface-hover flex h-9 w-full items-center justify-center gap-1 rounded-md border-none bg-transparent px-2 text-sm font-medium"
           aria-label={localize('com_ui_select_model')}
         >
           <span className="flex-grow truncate text-left">{selectedDisplayValue}</span>
