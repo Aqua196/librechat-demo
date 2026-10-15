@@ -202,6 +202,7 @@ export enum ReasoningEffort {
   medium = 'medium',
   high = 'high',
   xhigh = 'xhigh',
+  max = 'max',
 }
 
 export enum ReasoningParameterFormat {
@@ -1110,8 +1111,8 @@ export const tQueryParamsSchema = tConversationSchema
     fileTokenLimit: true,
     /** @endpoints openAI, custom, azureOpenAI, google, anthropic, bedrock, agents */
     autonomyLevel: true,
-  advancedParamsEnabled: true,
-  advancedParamsModel: true,
+    advancedParamsEnabled: true,
+    advancedParamsModel: true,
   })
   .merge(
     z.object({
