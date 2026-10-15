@@ -14,6 +14,10 @@ endpoints:
       modelDisplayLabel: 'Ollama'
 
 summarization:
+  # No provider/model configured: the SDK reuses the conversation's own
+  # endpoint+model for checkpoint summaries (verified via proxy log —
+  # summarize calls hit qwen2.5:3b-32k and the resulting '## Conversation
+  # Summary' is injected as a system message on later turns).
   enabled: true
   reserveRatio: 0.2
   maxSummaryTokens: 1024

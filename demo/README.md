@@ -30,6 +30,7 @@
     `printf 'FROM qwen2.5:3b\nPARAMETER num_ctx 32768\n' > /tmp/Modelfile && ollama create qwen2.5:3b-32k -f /tmp/Modelfile`
     实测有效输入窗口约为 num_ctx 一半（32768 时 ≥9.8k tokens 全进入）。
   - **对话摘要**：yaml `summarization.enabled: true`（不配 provider/model 时自动复用当前会话模型与端点）。窗口满时 SDK 先让同一模型写 checkpoint 摘要，再以 `## Conversation Summary` system 消息续聊——已实测触发；摘要质量随模型能力（qwen2.5:3b 会丢细节代号），且触发摘要的那一轮用户消息会被 checkpoint 取代。
+  - **摘要产出保护**：摘要输出有 token 上限（`maxSummaryTokens`），中断残留的半成品摘要不入库；引用锚点按真实 turn 对齐，详见 `docs/context-summarization.md`。
 
 ## 启动
 
